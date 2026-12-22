@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Czech Glass Catalogue – Hutné sklo z našich sklární</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Anton (nadpisy), Inter (texty) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- heic2any pre automatickú konverziu iPhone HEIC/HEIF fotiek na JPG -->
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+
+    <script>
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            forest: '#112921',
+                            'forest-light': '#1F3D33',
+                            'forest-hover': '#284d41',
+                            gold: '#D4A045',
+                            'gold-hover': '#e2af53',
+                            cream: '#EAE4D3',
+                            'cream-hover': '#f3eee0'
+                        },
+                        fontFamily: {
+                            display: ['Anton', 'sans-serif'],
+                            sans: ['Inter', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        body {
+            background-color: #112921;
+            color: #EAE4D3;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #112921; }
+        ::-webkit-scrollbar-thumb { background: #1F3D33; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4A045; }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-forest">
+
+    <!-- HORNÁ NAVIGAČNÁ LIŠTA -->
+    <header class="sticky top-0 z-40 bg-forest/95 backdrop-blur-md border-b border-forest-light/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <button onclick="navigate('hero')" class="font-display text-gold text-xl sm:text-2xl tracking-wide hover:text-gold-hover transition text-left shrink-0 focus:outline-none">
+                Czech Glass Catalogue
+            </button>
+
+            <!-- Vyhľadávanie -->
+            <div class="flex-1 max-w-md relative">
+                <div class="relative flex items-center">
+                    <svg class="w-4 h-4 text-gold absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        oninput="handleSearch(this.value)"
+                        placeholder="Hľadať autora, skláreň, vzor..."
+                        class="w-full bg-forest-light text-cream placeholder-cream/50 text-sm rounded-full pl-10 pr-9 py-2.5 border border-forest-hover focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition"
+                    >
+                    <button
+                        id="clearSearchBtn"
+                        onclick="clearSearch()"
+                        class="hidden absolute right-3 text-cream/60 hover:text-gold p-1"
+                        title="Vymazať vyhľadávanie"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tlačidlo + Pridať kus -->
+            <button
+                onclick="openAddModal()"
+                class="hidden sm:inline-flex items-center gap-1.5 bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-sm font-medium px-4 py-2 rounded-full transition shrink-0"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>Pridať kus</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- HLAVNÝ OBSAH -->
+    <main id="appContent" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12"></main>
+
+    <!-- PLÁVAJÚCI PANEL PRE POROVNÁVANIE -->
+    <div id="compareBar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-forest-light border border-gold shadow-2xl rounded-full px-5 py-3 flex items-center gap-4">
+        <span class="text-sm font-medium text-cream whitespace-nowrap">
+            Vybrané: <strong id="compareCount" class="text-gold">0</strong>/3
+        </span>
+        <button
+            onclick="navigate('compare')"
+            class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-4 py-1.5 rounded-full transition whitespace-nowrap"
+        >
+            Porovnať vedľa seba
+        </button>
+        <button
+            onclick="clearCompare()"
+            class="text-xs text-cream/70 hover:text-cream underline"
+        >
+            Zrušiť
+        </button>
+    </div>
+
+    <!-- PÄTIČKA -->
+    <footer class="border-t border-forest-light/80 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/60">
+            <p>© Czech Glass Catalogue — Informačný a porovnávací archív československého hutného skla.</p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="openAddModal()" class="sm:hidden text-gold hover:underline">+ Pridať kus</button>
+                <button onclick="exportBackup()" class="hover:text-gold transition">Export zálohy (JSON)</button>
+                <label class="hover:text-gold transition cursor-pointer">
+                    Import zálohy (JSON)
+                    <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                </label>
+                <button onclick="resetDemoData()" class="hover:text-gold transition">Obnoviť ukážkové dáta</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODÁLNE OKNO: PRIDAŤ / UPRAVIŤ KUS -->
+    <div id="addModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-forest border border-gold/40 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <h2 id="addModalTitle" class="font-display text-2xl text-cream tracking-wide">Pridať nový kus do katalógu</h2>
+                <button onclick="closeAddModal()" class="text-cream/60 hover:text-gold p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="addForm" onsubmit="handleSaveItem(event)" class="space-y-4 text-sm">
+                <input type="hidden" id="editItemId" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gold font-medium mb-1">Skláreň *</label>
+                        <input type="text" id="newGlassworks" required placeholder="napr. Škrdlovice" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-gold font-medium mb-1">Autor *</label>
+                        <input type="text" id="newAuthor" required placeholder="napr. František Vízner" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gold font-medium mb-1">Vzor (kód) *</label>
+                        <input type="text" id="newPattern" required placeholder="napr. 7629/25" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-gold font-medium mb-1">Rok výroby</label>
+                        <input type="text" id="newYear" placeholder="napr. 1976" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gold font-medium mb-1">Kategória / UV</label>
+                        <input type="text" id="newCategory" placeholder="napr. Hutné sklo, Uránové" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-gold font-medium mb-1">Rozmery a váha</label>
+                        <input type="text" id="newDimensions" placeholder="napr. v. 25 cm, 1850 g" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gold font-medium mb-1">Popis / poznámka</label>
+                    <textarea id="newDescription" rows="3" placeholder="Stručný popis farby, techniky, tvaru dna alebo UV reakcie..." class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-gold font-medium mb-1">Zdrojový odkaz (URL)</label>
+                    <input type="url" id="newSource" placeholder="https://..." class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                </div>
+
+                <div id="newImageFieldWrapper">
+                    <label class="block text-gold font-medium mb-1">URL obrázka alebo cesta (voliteľné)</label>
+                    <input type="text" id="newImageUrl" placeholder="https://... alebo fotky/vizner.jpg" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    <p class="text-[11px] text-cream/60 mt-1">Viacero fotiek z počítača alebo iPhonu pridáš po uložení na detaile kusu cez „+ Pridať fotku“.</p>
+                </div>
+
+                <div class="pt-4 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 rounded-full text-cream/80 hover:text-cream transition">Zrušiť</button>
+                    <button type="submit" id="saveItemBtn" class="bg-gold hover:bg-gold-hover text-forest font-semibold px-6 py-2.5 rounded-full transition">Uložiť do katalógu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODÁLNE OKNO: PRIDAŤ FOTKU -->
+    <div id="photoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-forest border border-gold/40 rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 fade-in">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="font-display text-2xl text-cream tracking-wide">Pridať fotku ku kusu</h2>
+                <button onclick="closePhotoModal()" class="text-cream/60 hover:text-gold p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-5 text-sm">
+                <div>
+                    <label class="block text-gold font-medium mb-1">Popisok fotky (voliteľné)</label>
+                    <input type="text" id="photoLabelInput" placeholder="napr. Denné svetlo, Detail dna, UV 395 nm" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="document.getElementById('photoLabelInput').value='Denné svetlo'" class="text-[11px] bg-forest-light hover:bg-forest-hover text-cream/80 px-2.5 py-1 rounded-full border border-forest-hover">Denné svetlo</button>
+                        <button type="button" onclick="document.getElementById('photoLabelInput').value='Detail dekoru a dna'" class="text-[11px] bg-forest-light hover:bg-forest-hover text-cream/80 px-2.5 py-1 rounded-full border border-forest-hover">Detail dekoru a dna</button>
+                        <button type="button" onclick="document.getElementById('photoLabelInput').value='UV 395 nm'" class="text-[11px] bg-forest-light hover:bg-forest-hover text-cream/80 px-2.5 py-1 rounded-full border border-forest-hover">UV 395 nm</button>
+                    </div>
+                </div>
+
+                <!-- Nahrať z počítača / iPhonu -->
+                <div class="p-4 bg-forest-light/60 rounded-2xl border border-dashed border-gold/50 text-center">
+                    <p class="text-cream font-medium mb-1">Nahrať z počítača alebo iPhonu</p>
+                    <p class="text-[11px] text-cream/60 mb-3">Podporuje JPG, PNG, WebP aj <strong>HEIC/HEIF</strong> z iPhonu 17 Pro (automaticky sa skonvertujú na JPG a zmenšia na max. 1200 px).</p>
+                    <label id="photoUploadLabel" class="inline-flex items-center gap-2 bg-gold hover:bg-gold-hover text-forest font-semibold text-xs px-5 py-2.5 rounded-full cursor-pointer transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>Vybrať súbory...</span>
+                        <input type="file" id="photoFileInput" accept="image/*,.heic,.heif,.dng" multiple onchange="handlePhotoUpload(event)" class="hidden">
+                    </label>
+                    <div id="photoProcessingStatus" class="hidden mt-3 text-xs text-gold flex items-center justify-center gap-2">
+                        <svg class="animate-spin h-4 w-4 text-gold" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <span id="photoProcessingText">Spracúvam fotku...</span>
+                    </div>
+                </div>
+
+                <!-- Pridať cez URL alebo lokálnu cestu -->
+                <form onsubmit="handlePhotoUrlAdd(event)" class="space-y-2 pt-2 border-t border-forest-light">
+                    <label class="block text-gold font-medium text-xs">Alebo vložiť URL / cestu k súboru</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="photoUrlInput" placeholder="https://... alebo fotky/detail.jpg" class="flex-1 bg-forest-light text-cream rounded-xl px-3 py-2 text-xs border border-forest-hover focus:outline-none focus:border-gold">
+                        <button type="submit" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-medium px-4 py-2 rounded-xl transition">Pridať</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFIKÁCIA -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-gold text-forest font-semibold text-sm px-5 py-3 rounded-2xl shadow-2xl max-w-sm fade-in"></div>
+
+    <script>
+        /* =========================================================
+           1. POMOCNÉ FUNKCIE A ILUSTRAČNÉ SVG
+           ========================================================= */
+        function normalizeText(str) {
+            return (str || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function createGlassSvg(label, modeLabel, colorTop, colorBottom, shape, isUv) {
+            const bg = isUv ? '#0f0a24' : '#183329';
+            const glow = isUv ? `<ellipse cx="200" cy="230" rx="95" ry="120" fill="${colorTop}" opacity="0.28"/>` : '';
+            const stripes = shape === 'detail'
+                ? `<g opacity="0.65">
+                    <rect x="135" y="120" width="130" height="8" rx="4" fill="#d9f0c7"/>
+                    <rect x="135" y="146" width="130" height="8" rx="4" fill="#d9f0c7"/>
+                    <rect x="135" y="172" width="130" height="8" rx="4" fill="#d9f0c7"/>
+                    <rect x="135" y="198" width="130" height="8" rx="4" fill="#d9f0c7"/>
+                    <rect x="135" y="224" width="130" height="8" rx="4" fill="#d9f0c7"/>
+                   </g>`
+                : `<g opacity="0.45">
+                    <rect x="138" y="220" width="124" height="6" rx="3" fill="#ffffff"/>
+                    <rect x="138" y="240" width="124" height="6" rx="3" fill="#ffffff"/>
+                    <rect x="138" y="260" width="124" height="6" rx="3" fill="#ffffff"/>
+                    <rect x="138" y="280" width="124" height="6" rx="3" fill="#ffffff"/>
+                   </g>`;
+
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460">
+                    <defs>
+                        <linearGradient id="g_${shape}_${isUv ? 'u' : 'n'}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${colorTop}"/>
+                            <stop offset="100%" stop-color="${colorBottom}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="460" rx="24" fill="${bg}"/>
+                    ${glow}
+                    <ellipse cx="200" cy="365" rx="72" ry="14" fill="#000000" opacity="0.45"/>
+                    <rect x="136" y="75" width="128" height="285" rx="18" fill="url(#g_${shape}_${isUv ? 'u' : 'n'})" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
+                    <ellipse cx="200" cy="79" rx="60" ry="9" fill="#ffffff" opacity="0.22"/>
+                    ${stripes}
+                    <text x="200" y="422" text-anchor="middle" fill="#EAE4D3" font-family="Inter, sans-serif" font-size="16" opacity="0.9">${modeLabel}</text>
+                </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        /* =========================================================
+           2. DÁTA KATALÓGU (PREDVOLENÝ ZÁZNAM)
+           ========================================================= */
+        const defaultKatalog = [
+            {
+                id: 'vizner-7629-25',
+                glassworks: 'Škrdlovice',
+                author: 'František Vízner',
+                pattern: '7629/25',
+                year: '1976',
+                dimensions: 'Výška 25 cm, priemer 8,5 cm, váha cca 1,8 kg',
+                category: 'Hutné sklo',
+                description: 'Zelená valcovitá hutná váza so štruktúrovaným prúžkovaným dekorom a masívnym čírym dnom. Typický predstaviteľ neskoršej hutnej tvorby Františka Víznera pre sklárne Škrdlovice.',
+                source: 'https://www.czechglassguide.cz/cs/f-vizner-7629-25-vase.html',
+                images: [
+                    { label: 'Denné svetlo', url: createGlassSvg('7629/25', 'Denné svetlo', '#5bb822', '#19540a', 'vase', false) },
+                    { label: 'Detail dekoru a dna', url: createGlassSvg('7629/25', 'Detail dekoru a dna', '#4ca11b', '#134207', 'detail', false) },
+                    { label: 'UV 395 nm', url: createGlassSvg('7629/25', 'UV 395 nm', '#9dff29', '#257008', 'vase', true) }
+                ]
+            },
+            {
+                id: 'hospodka-chribska-1962',
+                glassworks: 'Chřibská',
+                author: 'Josef Hospodka',
+                pattern: '1696/20',
+                year: '1962',
+                dimensions: 'Výška 20 cm, šírka 13 cm, váha cca 1,2 kg',
+                category: 'Hutné sklo',
+                description: 'Organicky tvarovaná hutná váza s charakteristickým prechodom farieb z jantárovej do hlbokej rubínovej.',
+                source: '',
+                images: [
+                    { label: 'Denné svetlo', url: createGlassSvg('1696/20', 'Denné svetlo', '#e38d2b', '#7d1b29', 'vase', false) },
+                    { label: 'Detail', url: createGlassSvg('1696/20', 'Detail', '#e38d2b', '#7d1b29', 'detail', false) }
+                ]
+            },
+            {
+                id: 'hlava-exbor-1968',
+                glassworks: 'Exbor',
+                author: 'Pavel Hlava',
+                pattern: '4512/18',
+                year: '1968',
+                dimensions: 'Výška 18 cm, priemer 10 cm, váha cca 1,6 kg',
+                category: 'Hutné sklo',
+                description: 'Brúsená hutná váza z uránového skla s čistými geometrickými plochami a výraznou fluorescenciou pod UV svetlom.',
+                source: '',
+                images: [
+                    { label: 'Denné svetlo', url: createGlassSvg('4512/18', 'Denné svetlo', '#a6d930', '#41700d', 'vase', false) },
+                    { label: 'UV 395 nm', url: createGlassSvg('4512/18', 'UV 395 nm', '#b7ff00', '#389900', 'vase', true) }
+                ]
+            }
+        ];
+
+        function loadKatalog() {
+            try {
+                const raw = localStorage.getItem('czechGlassKatalog_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (err) {
+                console.warn('localStorage nedostupné alebo poškodené, používam ukážkové dáta:', err);
+            }
+            return JSON.parse(JSON.stringify(defaultKatalog));
+        }
+
+        let katalog = loadKatalog();
+
+        const state = {
+            view: 'hero', // 'hero' | 'categories' | 'glassworks' | 'authors' | 'list' | 'detail' | 'compare'
+            filterType: 'all',
+            filterValue: '',
+            searchQuery: '',
+            selectedItemId: null,
+            activeImageIndex: 0,
+            compareIds: []
+        };
+
+        /* =========================================================
+           3. NAVIGÁCIA A VYHĽADÁVANIE
+           ========================================================= */
+        function navigate(view, opts = {}) {
+            state.view = view;
+            if (opts.filterType !== undefined) state.filterType = opts.filterType;
+            if (opts.filterValue !== undefined) state.filterValue = opts.filterValue;
+            if (opts.selectedItemId !== undefined) {
+                state.selectedItemId = opts.selectedItemId;
+                state.activeImageIndex = 0;
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val || '';
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !state.searchQuery.trim());
+            }
+            if (state.searchQuery.trim().length > 0) {
+                state.view = 'list';
+                state.filterType = 'search';
+                state.filterValue = state.searchQuery.trim();
+            } else if (state.filterType === 'search') {
+                state.view = 'list';
+                state.filterType = 'all';
+                state.filterValue = '';
+            }
+            render();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            if (input) input.value = '';
+            state.searchQuery = '';
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            state.filterType = 'all';
+            state.filterValue = '';
+            state.view = 'list';
+            render();
+        }
+
+        function getFilteredItems() {
+            if (state.filterType === 'glassworks' && state.filterValue) {
+                return katalog.filter(i => i.glassworks === state.filterValue);
+            }
+            if (state.filterType === 'author' && state.filterValue) {
+                return katalog.filter(i => i.author === state.filterValue);
+            }
+            if (state.filterType === 'category' && state.filterValue) {
+                return katalog.filter(i => normalizeText(i.category).includes(normalizeText(state.filterValue)));
+            }
+            if (state.filterType === 'search' && state.searchQuery.trim()) {
+                const q = normalizeText(state.searchQuery.trim());
+                return katalog.filter(i => {
+                    const hay = normalizeText([i.author, i.glassworks, i.pattern, i.year, i.category, i.description, i.dimensions].join(' '));
+                    return hay.includes(q);
+                });
+            }
+            return katalog;
+        }
+
+        /* =========================================================
+           4. VYKRESĽOVANIE OBRAZOVIEK
+           ========================================================= */
+        function render() {
+            const app = document.getElementById('appContent');
+            if (!app) return;
+
+            let html = '';
+            if (state.view === 'hero') html = renderHero();
+            else if (state.view === 'categories') html = renderCategories();
+            else if (state.view === 'glassworks') html = renderGlassworks();
+            else if (state.view === 'authors') html = renderAuthors();
+            else if (state.view === 'list') html = renderList();
+            else if (state.view === 'detail') html = renderDetail();
+            else if (state.view === 'compare') html = renderCompare();
+            else html = renderHero();
+
+            app.innerHTML = html;
+            updateCompareBar();
+        }
+
+        function renderHero() {
+            const sampleCount = katalog.length;
+            const gwCount = new Set(katalog.map(i => i.glassworks).filter(Boolean)).size;
+            return `
+                <section class="fade-in py-8 sm:py-16 lg:py-20">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        <div class="lg:col-span-7 space-y-6">
+                            <p class="text-gold font-semibold text-sm sm:text-base tracking-wide">
+                                Katalóg československého hutného skla
+                            </p>
+                            <h1 class="font-display text-cream text-5xl sm:text-7xl lg:text-8xl leading-[0.98] tracking-tight">
+                                Hutné sklo z<br>našich sklární
+                            </h1>
+                            <p class="text-cream/80 text-base sm:text-lg max-w-xl leading-relaxed">
+                                Prehľad tvarov, farebných variant, vzorov a výrobcov československého hutného skla. Každý kus má vlastnú kartu s fotografiami a údajmi o výrobe.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
+                                <button
+                                    onclick="navigate('list', { filterType: 'all', filterValue: '' })"
+                                    class="bg-gold hover:bg-gold-hover text-forest font-bold text-sm sm:text-base px-8 py-3.5 rounded-full transition shadow-lg"
+                                >
+                                    Prehliadať katalóg
+                                </button>
+                                <button
+                                    onclick="navigate('categories')"
+                                    class="bg-forest-light hover:bg-forest-hover text-cream font-semibold text-sm sm:text-base px-8 py-3.5 rounded-full border border-forest-hover transition"
+                                >
+                                    Kategórie
+                                </button>
+                            </div>
+                            <div class="pt-4 flex flex-wrap gap-6 text-xs text-cream/60">
+                                <span><strong class="text-gold text-sm">${sampleCount}</strong> záznamov v archíve</span>
+                                <span><strong class="text-gold text-sm">${gwCount}</strong> sklární</span>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="bg-forest-light/60 border border-forest-hover rounded-3xl p-6 sm:p-8 shadow-2xl">
+                                <p class="text-xs uppercase tracking-widest text-gold font-semibold mb-4">Ukážkový kus z archívu</p>
+                                <div onclick="navigate('detail', { selectedItemId: '${katalog[0].id}' })" class="cursor-pointer group">
+                                    <div class="aspect-[4/4.2] rounded-2xl overflow-hidden bg-forest mb-4 border border-forest-hover">
+                                        <img src="${katalog[0].images?.[0]?.url || ''}" alt="${katalog[0].author}" class="w-full h-full object-contain group-hover:scale-105 transition duration-300">
+                                    </div>
+                                    <div class="flex items-end justify-between gap-2">
+                                        <div>
+                                            <p class="text-cream/60 text-xs">${katalog[0].glassworks} • ${katalog[0].year || ''}</p>
+                                            <h3 class="font-display text-2xl text-gold tracking-wide">${katalog[0].author}</h3>
+                                            <p class="text-cream/80 text-sm">Vzor ${katalog[0].pattern}</p>
+                                        </div>
+                                        <span class="text-xs font-semibold bg-gold text-forest px-3 py-1.5 rounded-full">Detail &gt;</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderCategories() {
+            return `
+                <section class="fade-in py-6 sm:py-12">
+                    <button onclick="navigate('hero')" class="text-gold hover:text-gold-hover font-medium text-sm inline-flex items-center gap-1 mb-6">
+                        &lt; Úvod
+                    </button>
+                    <h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide mb-10">Kategórie</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
+                        <button onclick="navigate('glassworks')" class="bg-cream hover:bg-cream-hover text-forest font-display text-3xl sm:text-4xl rounded-3xl py-16 px-8 shadow-xl transition hover:-translate-y-1">
+                            Sklárne
+                        </button>
+                        <button onclick="navigate('authors')" class="bg-cream hover:bg-cream-hover text-forest font-display text-3xl sm:text-4xl rounded-3xl py-16 px-8 shadow-xl transition hover:-translate-y-1">
+                            Autori
+                        </button>
+                        <button onclick="navigate('list', { filterType: 'category', filterValue: 'Hutné sklo' })" class="bg-cream hover:bg-cream-hover text-forest font-display text-3xl sm:text-4xl rounded-3xl py-16 px-8 shadow-xl transition hover:-translate-y-1">
+                            Hutné sklo
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderGlassworks() {
+            const preset = ['Škrdlovice', 'Chřibská', 'Mstišov', 'Exbor', 'Egermann', 'Železný Brod', 'Moser'];
+            const fromData = katalog.map(i => i.glassworks).filter(Boolean);
+            const list = Array.from(new Set([...preset, ...fromData]));
+
+            const buttons = list.map(gw => {
+                const count = katalog.filter(i => i.glassworks === gw).length;
+                return `
+                    <button onclick="navigate('list', { filterType: 'glassworks', filterValue: '${gw.replace(/'/g, "\\'")}' })"
+                        class="bg-forest-light hover:bg-forest-hover text-cream font-semibold px-6 py-4 rounded-full border border-forest-hover hover:border-gold/50 transition flex items-center justify-between gap-4">
+                        <span>${gw}</span>
+                        <span class="text-xs text-gold/90 bg-forest px-2.5 py-0.5 rounded-full">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <section class="fade-in py-6">
+                    <button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm inline-flex items-center gap-1 mb-4">
+                        &lt; Kategórie
+                    </button>
+                    <h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide mb-8">Sklárne</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">
+                        ${buttons}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderAuthors() {
+            const list = Array.from(new Set(katalog.map(i => i.author).filter(Boolean))).sort();
+            const buttons = list.map(author => {
+                const count = katalog.filter(i => i.author === author).length;
+                return `
+                    <button onclick="navigate('list', { filterType: 'author', filterValue: '${author.replace(/'/g, "\\'")}' })"
+                        class="bg-forest-light hover:bg-forest-hover text-cream font-semibold px-6 py-4 rounded-full border border-forest-hover hover:border-gold/50 transition flex items-center justify-between gap-4">
+                        <span>${author}</span>
+                        <span class="text-xs text-gold/90 bg-forest px-2.5 py-0.5 rounded-full">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <section class="fade-in py-6">
+                    <button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm inline-flex items-center gap-1 mb-4">
+                        &lt; Kategórie
+                    </button>
+                    <h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide mb-8">Autori</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">
+                        ${buttons || '<p class="text-cream/60">Zatiaľ žiadni autori.</p>'}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderList() {
+            const items = getFilteredItems();
+            let title = 'Všetky kusy v katalógu';
+            if (state.filterType === 'glassworks') title = state.filterValue;
+            else if (state.filterType === 'author') title = state.filterValue;
+            else if (state.filterType === 'category') title = state.filterValue;
+            else if (state.filterType === 'search') title = `Výsledky pre „${state.searchQuery}“`;
+
+            const cards = items.map(item => {
+                const thumb = item.images?.[0]?.url || '';
+                const isSelected = state.compareIds.includes(item.id);
+                return `
+                    <div class="bg-forest-light border ${isSelected ? 'border-gold' : 'border-forest-hover'} rounded-3xl overflow-hidden shadow-lg flex flex-col transition hover:-translate-y-1">
+                        <div onclick="navigate('detail', { selectedItemId: '${item.id}' })" class="cursor-pointer aspect-[4/4.2] bg-forest overflow-hidden relative">
+                            <img src="${thumb}" alt="${item.author} - ${item.pattern}" class="w-full h-full object-contain hover:scale-105 transition duration-300">
+                            ${item.images && item.images.length > 1 ? `<span class="absolute top-3 right-3 bg-forest/85 text-gold text-[11px] font-semibold px-2.5 py-1 rounded-full border border-gold/30">${item.images.length} foto</span>` : ''}
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                            <div onclick="navigate('detail', { selectedItemId: '${item.id}' })" class="cursor-pointer">
+                                <p class="text-xs text-cream/60 mb-1">${item.glassworks}${item.year ? ' • ' + item.year : ''}</p>
+                                <h3 class="font-display text-2xl text-gold tracking-wide leading-tight">${item.author}</h3>
+                                <p class="text-sm text-cream/85 mt-1">Vzor: ${item.pattern}</p>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-forest/60">
+                                <label class="inline-flex items-center gap-2 text-xs text-cream/80 cursor-pointer select-none">
+                                    <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleCompare('${item.id}')" class="accent-gold w-4 h-4 rounded">
+                                    <span>Porovnať</span>
+                                </label>
+                                <button onclick="navigate('detail', { selectedItemId: '${item.id}' })" class="text-xs font-semibold text-gold hover:underline">
+                                    Otvoriť detail &gt;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <section class="fade-in py-4 pb-20">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                        <div>
+                            <button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm inline-flex items-center gap-1 mb-2">
+                                &lt; Kategórie
+                            </button>
+                            <h2 class="font-display text-3xl sm:text-5xl text-gold tracking-wide">${title}</h2>
+                        </div>
+                        <button onclick="openAddModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">
+                            + Pridať kus
+                        </button>
+                    </div>
+                    ${items.length > 0
+                        ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">${cards}</div>`
+                        : `<div class="bg-forest-light/50 border border-forest-hover rounded-3xl p-10 text-center">
+                               <p class="text-cream/80 mb-4">Pre toto hľadanie sa nenašiel žiadny kus.</p>
+                               <button onclick="clearSearch()" class="bg-gold text-forest font-semibold text-sm px-5 py-2 rounded-full">Zobraziť všetko</button>
+                           </div>`
+                    }
+                </section>
+            `;
+        }
+
+        function renderDetail() {
+            const item = katalog.find(i => i.id === state.selectedItemId) || katalog[0];
+            if (!item) return renderList();
+
+            const images = Array.isArray(item.images) && item.images.length > 0
+                ? item.images
+                : [{ label: 'Bez fotky', url: createGlassSvg(item.pattern, 'Bez fotky', '#3f6e59', '#1b382c', 'vase', false) }];
+
+            if (state.activeImageIndex >= images.length) state.activeImageIndex = 0;
+            const currentImg = images[state.activeImageIndex];
+
+            const tabs = images.map((img, idx) => `
+                <button onclick="setImageIndex(${idx})" class="text-xs font-semibold px-4 py-2 rounded-full transition ${idx === state.activeImageIndex ? 'bg-gold text-forest' : 'bg-forest-light text-cream/80 hover:bg-forest-hover'}">
+                    ${img.label || 'Foto ' + (idx + 1)}
+                </button>
+            `).join('');
+
+            return `
+                <section class="fade-in py-4 pb-20">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="text-gold hover:text-gold-hover font-medium text-sm inline-flex items-center gap-1">
+                            &lt; Späť na zoznam
+                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="openEditModal('${item.id}')" class="bg-forest-light hover:bg-forest-hover text-cream border border-forest-hover text-xs font-medium px-4 py-2 rounded-full transition">
+                                Upraviť kus
+                            </button>
+                            <button onclick="openPhotoModal()" class="bg-gold hover:bg-gold-hover text-forest text-xs font-bold px-4 py-2 rounded-full transition">
+                                + Pridať fotku
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                        <!-- Ľavý stĺpec: údaje -->
+                        <div class="lg:col-span-5 space-y-6">
+                            <div>
+                                <p class="text-gold font-semibold text-sm">${item.glassworks}</p>
+                                <p class="text-xs uppercase tracking-widest text-cream/50 mt-4">Autor</p>
+                                <h2 class="font-display text-3xl sm:text-4xl text-gold tracking-wide">${item.author}</h2>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 pt-2 border-t border-forest-light">
+                                <div>
+                                    <p class="text-xs uppercase tracking-widest text-cream/50">Vzor</p>
+                                    <p class="font-display text-2xl text-gold">${item.pattern || '—'}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs uppercase tracking-widest text-cream/50">Rok</p>
+                                    <p class="font-display text-2xl text-gold">${item.year || '—'}</p>
+                                </div>
+                            </div>
+
+                            ${item.dimensions ? `
+                            <div class="pt-4 border-t border-forest-light">
+                                <p class="text-xs uppercase tracking-widest text-cream/50 mb-1">Rozmery / váha</p>
+                                <p class="text-cream text-sm leading-relaxed">${item.dimensions}</p>
+                            </div>` : ''}
+
+                            ${item.description ? `
+                            <div class="pt-4 border-t border-forest-light">
+                                <p class="text-xs uppercase tracking-widest text-cream/50 mb-1">Poznámka</p>
+                                <p class="text-cream/90 text-sm leading-relaxed">${item.description}</p>
+                            </div>` : ''}
+
+                            ${item.source ? `
+                            <div class="pt-4 border-t border-forest-light">
+                                <p class="text-xs uppercase tracking-widest text-cream/50 mb-1">Zdrojový odkaz</p>
+                                <a href="${item.source}" target="_blank" rel="noopener" class="text-gold hover:underline text-xs break-all">${item.source}</a>
+                            </div>` : ''}
+                        </div>
+
+                        <!-- Pravý stĺpec: interaktívna galéria -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="relative bg-forest-light/40 border border-forest-hover rounded-3xl p-4 sm:p-6 flex items-center justify-center min-h-[380px] sm:min-h-[480px]">
+                                ${images.length > 1 ? `
+                                    <button onclick="prevImage()" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-forest/80 hover:bg-forest border border-forest-hover text-cream flex items-center justify-center transition z-10">&lt;</button>
+                                    <button onclick="nextImage()" class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-forest/80 hover:bg-forest border border-forest-hover text-cream flex items-center justify-center transition z-10">&gt;</button>
+                                ` : ''}
+                                <img src="${currentImg.url}" alt="${currentImg.label || item.author}" class="max-h-[460px] w-auto object-contain rounded-2xl">
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                ${tabs}
+                            </div>
+
+                            ${item.images && item.images.length > 0 ? `
+                            <div class="flex flex-wrap items-center justify-center gap-2 pt-2 text-[11px] text-cream/70">
+                                <button onclick="renameCurrentPhoto()" class="bg-forest-light hover:bg-forest-hover px-3 py-1 rounded-full">Premenovať popisok</button>
+                                ${images.length > 1 ? `
+                                    <button onclick="moveCurrentPhoto(-1)" class="bg-forest-light hover:bg-forest-hover px-3 py-1 rounded-full">&larr; Posunúť</button>
+                                    <button onclick="moveCurrentPhoto(1)" class="bg-forest-light hover:bg-forest-hover px-3 py-1 rounded-full">Posunúť &rarr;</button>
+                                ` : ''}
+                                <button onclick="deleteCurrentPhoto()" class="bg-forest-light hover:bg-red-900/60 text-red-300 px-3 py-1 rounded-full">Odstrániť fotku</button>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderCompare() {
+            const items = state.compareIds.map(id => katalog.find(i => i.id === id)).filter(Boolean);
+            if (items.length === 0) {
+                return `
+                    <section class="fade-in py-12 text-center">
+                        <h2 class="font-display text-3xl text-gold mb-4">Zatiaľ nemáš vybrané žiadne kusy na porovnanie</h2>
+                        <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="bg-gold text-forest font-semibold px-6 py-2.5 rounded-full">Prehliadať katalóg</button>
+                    </section>
+                `;
+            }
+
+            const cols = items.map(item => `
+                <div class="bg-forest-light border border-forest-hover rounded-3xl p-5 space-y-4">
+                    <div class="aspect-[4/4.2] bg-forest rounded-2xl overflow-hidden">
+                        <img src="${item.images?.[0]?.url || ''}" alt="${item.author}" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <p class="text-xs text-cream/60">${item.glassworks}</p>
+                        <h3 class="font-display text-2xl text-gold">${item.author}</h3>
+                    </div>
+                    <dl class="space-y-2 text-xs border-t border-forest pt-3">
+                        <div class="flex justify-between gap-2"><dt class="text-cream/60">Vzor:</dt><dd class="text-cream font-semibold">${item.pattern || '—'}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-cream/60">Rok:</dt><dd class="text-cream font-semibold">${item.year || '—'}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-cream/60">Kategória:</dt><dd class="text-cream">${item.category || '—'}</dd></div>
+                        <div><dt class="text-cream/60 mb-0.5">Rozmery / váha:</dt><dd class="text-cream">${item.dimensions || '—'}</dd></div>
+                        <div><dt class="text-cream/60 mb-0.5">Poznámka:</dt><dd class="text-cream/85">${item.description || '—'}</dd></div>
+                    </dl>
+                    <button onclick="toggleCompare('${item.id}')" class="w-full text-xs text-red-300 hover:text-red-200 underline pt-2">Odstrániť z porovnania</button>
+                </div>
+            `).join('');
+
+            return `
+                <section class="fade-in py-4 pb-20">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="text-gold hover:text-gold-hover font-medium text-sm inline-flex items-center gap-1 mb-2">
+                                &lt; Späť na zoznam
+                            </button>
+                            <h2 class="font-display text-3xl sm:text-4xl text-gold tracking-wide">Porovnanie kusov</h2>
+                        </div>
+                        <button onclick="clearCompare(); navigate('list', { filterType: 'all', filterValue: '' })" class="text-xs text-cream/70 hover:text-cream underline">
+                            Vyčistiť všetko
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-${Math.min(items.length, 3)} gap-6">
+                        ${cols}
+                    </div>
+                </section>
+            `;
+        }
+
+        /* =========================================================
+           5. OVLÁDANIE GALÉRIE A POROVNÁVANIA
+           ========================================================= */
+        function setImageIndex(idx) {
+            state.activeImageIndex = idx;
+            render();
+        }
+        function nextImage() {
+            const item = katalog.find(i => i.id === state.selectedItemId);
+            if (!item || !item.images || item.images.length === 0) return;
+            state.activeImageIndex = (state.activeImageIndex + 1) % item.images.length;
+            render();
+        }
+        function prevImage() {
+            const item = katalog.find(i => i.id === state.selectedItemId);
+            if (!item || !item.images || item.images.length === 0) return;
+            state.activeImageIndex = (state.activeImageIndex - 1 + item.images.length) % item.images.length;
+            render();
+        }
+
+        function toggleCompare(id) {
+            if (state.compareIds.includes(id)) {
+                state.compareIds = state.compareIds.filter(x => x !== id);
+            } else {
+                if (state.compareIds.length >= 3) {
+                    showToast('Môžeš porovnať maximálne 3 kusy naraz.');
+                    render();
+                    return;
+                }
+                state.compareIds.push(id);
+            }
+            render();
+        }
+
+        function clearCompare() {
+            state.compareIds = [];
+            render();
+        }
+
+        function updateCompareBar() {
+            const bar = document.getElementById('compareBar');
+            const count = document.getElementById('compareCount');
+            if (!bar || !count) return;
+            if (state.compareIds.length > 0 && state.view !== 'compare') {
+                count.textContent = state.compareIds.length;
+                bar.classList.remove('hidden');
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        /* =========================================================
+           6. PRIDÁVANIE, ÚPRAVA KUSOV, IPHONE FOTKY A ZÁLOHA
+           ========================================================= */
+        function saveKatalog() {
+            try {
+                localStorage.setItem('czechGlassKatalog_v1', JSON.stringify(katalog));
+                return true;
+            } catch (err) {
+                showToast('Úložisko prehliadača je plné alebo nedostupné. Použi Export zálohy (JSON).');
+                console.warn('localStorage save error:', err);
+                return false;
+            }
+        }
+
+        function openAddModal() {
+            document.getElementById('addForm').reset();
+            document.getElementById('editItemId').value = '';
+            document.getElementById('addModalTitle').textContent = 'Pridať nový kus do katalógu';
+            document.getElementById('saveItemBtn').textContent = 'Uložiť do katalógu';
+            document.getElementById('newImageFieldWrapper').classList.remove('hidden');
+            document.getElementById('addModal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const item = katalog.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('addModalTitle').textContent = 'Upraviť kus';
+            document.getElementById('saveItemBtn').textContent = 'Uložiť zmeny';
+            document.getElementById('newGlassworks').value = item.glassworks || '';
+            document.getElementById('newAuthor').value = item.author || '';
+            document.getElementById('newPattern').value = item.pattern || '';
+            document.getElementById('newYear').value = item.year || '';
+            document.getElementById('newCategory').value = item.category || '';
+            document.getElementById('newDimensions').value = item.dimensions || '';
+            document.getElementById('newDescription').value = item.description || '';
+            document.getElementById('newSource').value = item.source || '';
+            document.getElementById('newImageFieldWrapper').classList.add('hidden');
+            document.getElementById('addModal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+        }
+
+        function handleSaveItem(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editItemId').value;
+            const gw = document.getElementById('newGlassworks').value.trim();
+            const author = document.getElementById('newAuthor').value.trim();
+            const pattern = document.getElementById('newPattern').value.trim();
+            const year = document.getElementById('newYear').value.trim();
+            const category = document.getElementById('newCategory').value.trim() || 'Hutné sklo';
+            const dimensions = document.getElementById('newDimensions').value.trim();
+            const description = document.getElementById('newDescription').value.trim();
+            const source = document.getElementById('newSource').value.trim();
+
+            if (editId) {
+                const idx = katalog.findIndex(i => i.id === editId);
+                if (idx !== -1) {
+                    katalog[idx] = { ...katalog[idx], glassworks: gw, author, pattern, year, category, dimensions, description, source };
+                    saveKatalog();
+                    closeAddModal();
+                    showToast('Zmeny boli uložené.');
+                    render();
+                }
+                return;
+            }
+
+            const imgUrl = document.getElementById('newImageUrl').value.trim();
+            const newItem = {
+                id: 'custom-' + Date.now(),
+                glassworks: gw,
+                author,
+                pattern,
+                year,
+                dimensions,
+                category,
+                description,
+                source,
+                images: imgUrl
+                    ? [{ label: 'Denné svetlo', url: imgUrl }]
+                    : [
+                        { label: 'Denné svetlo', url: createGlassSvg(pattern, 'Denné svetlo', '#4da31e', '#1a590a', 'vase', false) },
+                        { label: 'Detail', url: createGlassSvg(pattern, 'Detail', '#4da31e', '#1a590a', 'detail', false) }
+                      ]
+            };
+
+            katalog.unshift(newItem);
+            saveKatalog();
+            document.getElementById('addForm').reset();
+            closeAddModal();
+            showToast(`Kus „${author} – ${pattern}“ bol pridaný do katalógu.`);
+            navigate('detail', { selectedItemId: newItem.id });
+        }
+
+        function openPhotoModal() {
+            document.getElementById('photoLabelInput').value = '';
+            document.getElementById('photoUrlInput').value = '';
+            document.getElementById('photoFileInput').value = '';
+            document.getElementById('photoModal').classList.remove('hidden');
+        }
+        function closePhotoModal() {
+            document.getElementById('photoModal').classList.add('hidden');
+        }
+
+        function compressImageFile(file, maxWidth = 1200, quality = 0.82) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+
+                    if (typeof createImageBitmap === 'function') {
+                        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                        let w = bitmap.width;
+                        let h = bitmap.height;
+                        if (w > maxWidth || h > maxWidth) {
+                            const ratio = Math.min(maxWidth / w, maxWidth / h);
+                            w = Math.round(w * ratio);
+                            h = Math.round(h * ratio);
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        ctx.drawImage(bitmap, 0, 0, w, h);
+                        if (bitmap.close) bitmap.close();
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onerror = reject;
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onerror = reject;
+                        img.onload = () => {
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxWidth || h > maxWidth) {
+                                const ratio = Math.min(maxWidth / w, maxWidth / h);
+                                w = Math.round(w * ratio);
+                                h = Math.round(h * ratio);
+                            }
+                            canvas.width = w;
+                            canvas.height = h;
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/jpeg', quality));
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }
+
+        async function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            const item = katalog.find(i => i.id === state.selectedItemId);
+            if (!item) return;
+
+            const customLabel = document.getElementById('photoLabelInput').value.trim();
+            const statusBox = document.getElementById('photoProcessingStatus');
+            const statusText = document.getElementById('photoProcessingText');
+            const uploadLabel = document.getElementById('photoUploadLabel');
+
+            if (!item.images) item.images = [];
+
+            statusBox.classList.remove('hidden');
+            uploadLabel.classList.add('opacity-50', 'pointer-events-none');
+
+            let addedCount = 0;
+            for (const file of files) {
+                try {
+                    const lowerName = (file.name || '').toLowerCase();
+                    const isDng = lowerName.endsWith('.dng') || file.type === 'image/x-adobe-dng';
+                    if (isDng) {
+                        showToast(`Súbor „${file.name}“ je ProRAW (.dng). Exportuj ho prosím v iPhone najprv ako JPG alebo HEIC.`);
+                        continue;
+                    }
+
+                    let fileToProcess = file;
+                    const isHeic = lowerName.endsWith('.heic') || lowerName.endsWith('.heif') || file.type === 'image/heic' || file.type === 'image/heif';
+
+                    if (isHeic) {
+                        statusText.textContent = `Konvertujem iPhone fotku (${file.name}: HEIC → JPG)...`;
+                        if (typeof heic2any !== 'function') {
+                            throw new Error('Knižnica heic2any sa nenačítala (skontroluj pripojenie na internet).');
+                        }
+                        const convertedBlob = await heic2any({
+                            blob: file,
+                            toType: 'image/jpeg',
+                            quality: 0.85
+                        });
+                        fileToProcess = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+                    }
+
+                    statusText.textContent = `Zmenšujem rozlíšenie (${file.name})...`;
+                    const dataUrl = await compressImageFile(fileToProcess, 1200, 0.82);
+                    const label = customLabel || file.name.replace(/\.[^.]+$/, '');
+                    item.images.push({ label, url: dataUrl });
+                    addedCount++;
+                } catch (err) {
+                    console.error('Chyba pri načítaní fotky:', err);
+                    showToast(`Nepodarilo sa spracovať „${file.name}“: ${err.message || 'nepodporovaný formát'}`);
+                }
+            }
+
+            statusBox.classList.add('hidden');
+            uploadLabel.classList.remove('opacity-50', 'pointer-events-none');
+            event.target.value = '';
+
+            if (addedCount > 0) {
+                saveKatalog();
+                state.activeImageIndex = item.images.length - 1;
+                showToast(`Pridaných fotiek: ${addedCount}`);
+                closePhotoModal();
+                render();
+            }
+        }
+
+        function handlePhotoUrlAdd(e) {
+            e.preventDefault();
+            const url = document.getElementById('photoUrlInput').value.trim();
+            if (!url) return;
+            const item = katalog.find(i => i.id === state.selectedItemId);
+            if (!item) return;
+
+            const label = document.getElementById('photoLabelInput').value.trim() || `Foto ${(item.images?.length || 0) + 1}`;
+            if (!item.images) item.images = [];
+            item.images.push({ label, url });
+            saveKatalog();
+            state.activeImageIndex = item.images.length - 1;
+            closePhotoModal();
+            showToast('Fotka bola pridaná.');
+            render();
+        }
+
+        function renameCurrentPhoto() {
+            const item = katalog.find(i => i.id === state.selectedItemId);
+            if (!item || !item.images || !item.images[state.activeImageIndex]) return;
+            const currentLabel = item.images[state.activeImageIndex].label || '';
+            const nextLabel = prompt('Zadaj nový popisok fotky:', currentLabel);
+            if (nextLabel !== null) {
+                item.images[state.activeImageIndex].label = nextLabel.trim() || `Foto ${state.activeImageIndex + 1}`;
+                saveKatalog();
+                render();
+            }
+        }
+
+        function moveCurrentPhoto(direction) {
+            const item = katalog.find(i => i.id === state.selectedItemId);
+            if (!item || !item.images) return;
+            const from = state.activeImageIndex;
+            const to = from + direction;
+            if (to < 0 || to >= item.images.length) return;
+            const temp = item.images[from];
+            item.images[from] = item.images[to];
+            item.images[to] = temp;
+            state.activeImageIndex = to;
+            saveKatalog();
+            render();
+        }
+
+        function deleteCurrentPhoto() {
+            const item = katalog.find(i => i.id === state.selectedItemId);
+            if (!item || !item.images || item.images.length === 0) return;
+            item.images.splice(state.activeImageIndex, 1);
+            if (state.activeImageIndex >= item.images.length) {
+                state.activeImageIndex = Math.max(0, item.images.length - 1);
+            }
+            saveKatalog();
+            showToast('Fotka bola odstránená.');
+            render();
+        }
+
+        function exportBackup() {
+            try {
+                const dataStr = JSON.stringify(katalog, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `czech-glass-catalogue-zaloha-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Záloha katalógu bola stiahnutá.');
+            } catch (err) {
+                showToast('Export zálohy sa nepodaril.');
+            }
+        }
+
+        function importBackup(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        katalog = parsed;
+                        saveKatalog();
+                        showToast(`Importovaných záznamov: ${katalog.length}`);
+                        navigate('list', { filterType: 'all', filterValue: '' });
+                    } else {
+                        showToast('Neplatný formát záložného súboru.');
+                    }
+                } catch (err) {
+                    showToast('Nepodarilo sa načítať JSON súbor.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function resetDemoData() {
+            katalog = JSON.parse(JSON.stringify(defaultKatalog));
+            try { localStorage.removeItem('czechGlassKatalog_v1'); } catch (e) {}
+            state.compareIds = [];
+            showToast('Ukážkové dáta boli obnovené.');
+            navigate('hero');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        // Okamžité prvé vykreslenie po načítaní stránky
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+        });
+        window.onload = () => {
+            render();
+        };
+    </script>
+</body>
+</html>
