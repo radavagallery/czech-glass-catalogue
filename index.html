@@ -54,6 +54,22 @@
         ::-webkit-scrollbar-track { background: #0f241c; }
         ::-webkit-scrollbar-thumb { background: #152e25; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #d4a34b; }
+
+        #floatingCompareWidget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 240px;
+            z-index: 60;
+            touch-action: none;
+            user-select: none;
+        }
+        #floatingCompareHeader {
+            cursor: grab;
+        }
+        #floatingCompareHeader:active {
+            cursor: grabbing;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-gold selection:text-forest">
@@ -98,6 +114,14 @@
 
             <!-- Pravá strana: Prepínač jazyka + Admin tlačidlo -->
             <div class="order-2 sm:order-3 flex items-center gap-2 sm:gap-3 shrink-0">
+                <label id="globalMyPhotoBtn" class="cursor-pointer inline-flex items-center gap-1.5 bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs sm:text-sm font-medium px-3 py-2 rounded-full transition shrink-0" title="Nahrať vlastnú fotku do plávajúceho porovnávača">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <span id="globalMyPhotoBtnText" class="hidden sm:inline">Moja fotka</span>
+                    <input type="file" accept="image/*" onchange="handleUserComparePhoto(event)" class="hidden">
+                </label>
+
                 <div class="inline-flex items-center bg-forest-light border border-forest-hover rounded-full p-0.5 text-[11px] font-semibold" role="group" aria-label="Language switcher">
                     <button onclick="setLanguage('sk')" data-lang="sk" class="lang-btn px-2.5 py-1 rounded-full transition">SK</button>
                     <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full transition">EN</button>
@@ -300,6 +324,31 @@
         </div>
     </div>
 
+    <!-- POHYBLIVÉ PLÁVAJÚCE OKNO: MOJA FOTKA (ZACHOVÁVA SA NAPRIEC CELÝM KATALÓGOM) -->
+    <div id="floatingCompareWidget" class="hidden bg-forest border-2 border-gold rounded-2xl shadow-2xl overflow-hidden">
+        <div id="floatingCompareHeader" class="bg-gold text-forest px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-bold">
+            <span class="truncate flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path></svg>
+                <span id="floatingWidgetTitle">Tvoja fotka</span>
+            </span>
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="resizeFloatingWidget(-40)" class="w-5 h-5 rounded bg-forest/15 hover:bg-forest/30 flex items-center justify-center leading-none" title="Zmenšiť">−</button>
+                <button type="button" onclick="resizeFloatingWidget(40)" class="w-5 h-5 rounded bg-forest/15 hover:bg-forest/30 flex items-center justify-center leading-none" title="Zväčšiť">+</button>
+                <button type="button" onclick="toggleFloatingMinimize()" id="floatingMinBtn" class="w-5 h-5 rounded bg-forest/15 hover:bg-forest/30 flex items-center justify-center leading-none" title="Zbaliť/Rozbaliť">_</button>
+                <button type="button" onclick="clearUserComparePhoto(true)" class="w-5 h-5 rounded bg-red-700/80 hover:bg-red-700 text-white flex items-center justify-center leading-none" title="Zavrieť">×</button>
+            </div>
+        </div>
+        <div id="floatingCompareBody" class="p-2 bg-forest-light/90 flex flex-col gap-2">
+            <div class="bg-forest rounded-xl overflow-hidden flex items-center justify-center border border-forest-hover">
+                <img id="floatingCompareImg" src="" alt="Tvoja fotka" class="w-full h-auto max-h-[340px] object-contain pointer-events-none">
+            </div>
+            <label class="cursor-pointer text-center text-[11px] font-semibold bg-forest hover:bg-forest-hover text-gold border border-gold/40 py-1 rounded-full transition">
+                <span id="floatingChangePhotoText">Zmeniť fotku</span>
+                <input type="file" accept="image/*" onchange="handleUserComparePhoto(event)" class="hidden">
+            </label>
+        </div>
+    </div>
+
     <!-- TOAST NOTIFIKÁCIA -->
     <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-gold text-forest font-semibold text-sm px-5 py-3 rounded-2xl shadow-2xl max-w-sm fade-in"></div>
 
@@ -383,7 +432,9 @@
                 compareMyPhotoHint: 'Vyber fotku z mobilu alebo PC – ostáva len v tvojom prehliadači, nikam sa neukladá.',
                 compareRemoveMyPhoto: 'Odstrániť moju fotku',
                 catalogPhotoLabel: 'Katalógová fotka',
-                myPhotoLabel: 'Tvoja fotka'
+                myPhotoLabel: 'Tvoja fotka',
+                globalMyPhoto: 'Moja fotka',
+                floatingChangePhoto: 'Zmeniť fotku'
             },
             en: {
                 adminBanner: 'Admin mode is active – changes are saved locally. To publish on GitHub, use “Export data.json” in the footer.',
@@ -452,7 +503,9 @@
                 compareMyPhotoHint: 'Pick a photo from your phone or PC – it stays only in your browser and is never uploaded.',
                 compareRemoveMyPhoto: 'Remove my photo',
                 catalogPhotoLabel: 'Catalogue photo',
-                myPhotoLabel: 'Your photo'
+                myPhotoLabel: 'Your photo',
+                globalMyPhoto: 'My photo',
+                floatingChangePhoto: 'Change photo'
             },
             cs: {
                 adminBanner: 'Admin režim je aktivní – změny se ukládají lokálně. Pro zveřejnění na GitHubu použij v patičce „Exportovat data.json“.',
@@ -521,7 +574,9 @@
                 compareMyPhotoHint: 'Vyber fotku z mobilu nebo PC – zůstává jen v tvém prohlížeči, nikam se neukládá.',
                 compareRemoveMyPhoto: 'Odstranit moji fotku',
                 catalogPhotoLabel: 'Katalogová fotka',
-                myPhotoLabel: 'Tvoje fotka'
+                myPhotoLabel: 'Tvoje fotka',
+                globalMyPhoto: 'Moje fotka',
+                floatingChangePhoto: 'Změnit fotku'
             }
         };
 
@@ -785,6 +840,9 @@
             setText('footerExportBtn', t('exportJson'));
             setText('footerImportBtn', t('importJson'));
             setText('footerResetBtn', t('resetDemo'));
+            setText('globalMyPhotoBtnText', t('globalMyPhoto'));
+            setText('floatingWidgetTitle', t('myPhotoLabel'));
+            setText('floatingChangePhotoText', t('floatingChangePhoto'));
         }
 
         /* =========================================================
@@ -795,9 +853,6 @@
             if (opts.filterType !== undefined) state.filterType = opts.filterType;
             if (opts.filterValue !== undefined) state.filterValue = opts.filterValue;
             if (opts.selectedItemId !== undefined) {
-                if (state.selectedItemId !== opts.selectedItemId) {
-                    clearUserComparePhoto(false);
-                }
                 state.selectedItemId = opts.selectedItemId;
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1210,18 +1265,7 @@
                     </button>
                 </div>` : '';
 
-            const photoPanel = state.userComparePhotoUrl ? `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="bg-forest-light/40 border border-forest-hover rounded-3xl p-4 flex flex-col items-center justify-center min-h-[340px]">
-                        <span class="text-[11px] uppercase tracking-widest text-gold font-semibold mb-2">${t('catalogPhotoLabel')}</span>
-                        <img src="${escapeHtml(imgSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" class="max-h-[420px] w-auto object-contain rounded-2xl">
-                    </div>
-                    <div class="bg-forest-light/40 border border-gold/60 rounded-3xl p-4 flex flex-col items-center justify-center min-h-[340px]">
-                        <span class="text-[11px] uppercase tracking-widest text-gold font-semibold mb-2">${t('myPhotoLabel')}</span>
-                        <img src="${escapeHtml(state.userComparePhotoUrl)}" alt="${t('myPhotoLabel')}" class="max-h-[420px] w-auto object-contain rounded-2xl">
-                    </div>
-                </div>
-            ` : `
+            const photoPanel = `
                 <div class="bg-forest-light/40 border border-forest-hover rounded-3xl p-4 sm:p-6 flex items-center justify-center min-h-[380px] sm:min-h-[480px]">
                     <img src="${escapeHtml(imgSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" class="max-h-[460px] w-auto object-contain rounded-2xl">
                 </div>
@@ -1362,6 +1406,9 @@
         /* =========================================================
            8. POROVNÁVANIE S VLASTNOU FOTKOU A POROVNÁVACÍ PANEL
            ========================================================= */
+        let floatingWidgetWidth = 240;
+        let floatingWidgetMinimized = false;
+
         function handleUserComparePhoto(event) {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -1370,6 +1417,7 @@
             }
             state.userComparePhotoUrl = URL.createObjectURL(file);
             event.target.value = '';
+            updateFloatingCompareWidget();
             render();
         }
 
@@ -1378,7 +1426,75 @@
                 URL.revokeObjectURL(state.userComparePhotoUrl);
                 state.userComparePhotoUrl = null;
             }
+            updateFloatingCompareWidget();
             if (shouldRender) render();
+        }
+
+        function updateFloatingCompareWidget() {
+            const widget = document.getElementById('floatingCompareWidget');
+            const img = document.getElementById('floatingCompareImg');
+            if (!widget || !img) return;
+            if (state.userComparePhotoUrl) {
+                img.src = state.userComparePhotoUrl;
+                widget.classList.remove('hidden');
+            } else {
+                widget.classList.add('hidden');
+            }
+        }
+
+        function resizeFloatingWidget(delta) {
+            const widget = document.getElementById('floatingCompareWidget');
+            if (!widget) return;
+            floatingWidgetWidth = Math.min(440, Math.max(160, floatingWidgetWidth + delta));
+            widget.style.width = floatingWidgetWidth + 'px';
+        }
+
+        function toggleFloatingMinimize() {
+            const body = document.getElementById('floatingCompareBody');
+            const btn = document.getElementById('floatingMinBtn');
+            if (!body || !btn) return;
+            floatingWidgetMinimized = !floatingWidgetMinimized;
+            body.classList.toggle('hidden', floatingWidgetMinimized);
+            btn.textContent = floatingWidgetMinimized ? '□' : '_';
+        }
+
+        function initDraggableFloatingWidget() {
+            const widget = document.getElementById('floatingCompareWidget');
+            const handle = document.getElementById('floatingCompareHeader');
+            if (!widget || !handle) return;
+
+            let isDragging = false;
+            let startX = 0, startY = 0;
+            let origLeft = 0, origTop = 0;
+
+            handle.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button')) return;
+                isDragging = true;
+                const rect = widget.getBoundingClientRect();
+                startX = e.clientX;
+                startY = e.clientY;
+                origLeft = rect.left;
+                origTop = rect.top;
+                widget.style.left = origLeft + 'px';
+                widget.style.top = origTop + 'px';
+                widget.style.right = 'auto';
+                widget.style.bottom = 'auto';
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                const maxL = window.innerWidth - widget.offsetWidth;
+                const maxT = window.innerHeight - 40;
+                widget.style.left = Math.max(0, Math.min(maxL, origLeft + dx)) + 'px';
+                widget.style.top = Math.max(0, Math.min(maxT, origTop + dy)) + 'px';
+            });
+
+            const stopDrag = () => { isDragging = false; };
+            handle.addEventListener('pointerup', stopDrag);
+            handle.addEventListener('pointercancel', stopDrag);
         }
 
         function toggleCompare(id) {
@@ -1643,7 +1759,7 @@
             window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
         }
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('DOMContentLoaded', () => { initApp(); initDraggableFloatingWidget(); });
     </script>
 </body>
 </html>
