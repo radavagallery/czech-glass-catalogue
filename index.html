@@ -799,6 +799,44 @@
         function getAuthorSurname(author) { const p = (author || '').trim().split(/\s+/); return normalizeText(p.length ? p[p.length - 1] : ''); }
         function getYearNumber(yearStr) { const m = (yearStr || '').toString().match(/\d{4}/); return m ? parseInt(m[0], 10) : null; }
 
+        function formatDimensions(dimStr) {
+            if (!dimStr) return '';
+            let text = dimStr.toString();
+
+            if (currentLang === 'en') {
+                text = text
+                    .replace(/\bvýška\b/gi, 'Height')
+                    .replace(/\bváha\b/gi, 'Weight')
+                    .replace(/\bhmotnosť\b/gi, 'Weight')
+                    .replace(/\bhmotnost\b/gi, 'Weight')
+                    .replace(/\bpriemer\b/gi, 'Diameter')
+                    .replace(/\bprůměr\b/gi, 'Diameter')
+                    .replace(/\bšírka\b/gi, 'Width')
+                    .replace(/\bšířka\b/gi, 'Width')
+                    .replace(/\bdĺžka\b/gi, 'Length')
+                    .replace(/\bdélka\b/gi, 'Length')
+                    .replace(/\bcca\b/gi, 'approx.');
+
+                text = text.replace(/(\d+(?:[.,]\d+)?)\s*cm\b/gi, (match, numStr) => {
+                    const cm = parseFloat(numStr.replace(',', '.'));
+                    if (isNaN(cm)) return match;
+                    const inches = (cm / 2.54).toFixed(1);
+                    const cmClean = cm % 1 === 0 ? String(cm) : String(cm);
+                    return `${cmClean} cm (${inches} in)`;
+                });
+
+                text = text.replace(/(\d+),(\d+)\s*(kg|g)\b/gi, '$1.$2 $3');
+            } else if (currentLang === 'cs') {
+                text = text
+                    .replace(/\bhmotnosť\b/gi, 'Hmotnost')
+                    .replace(/\bpriemer\b/gi, 'Průměr')
+                    .replace(/\bšírka\b/gi, 'Šířka')
+                    .replace(/\bdĺžka\b/gi, 'Délka');
+            }
+
+            return text;
+        }
+
         function createGlassSvg(label, modeLabel, colorTop, colorBottom) {
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460"><defs><linearGradient id="g_vase" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${colorTop}"/><stop offset="100%" stop-color="${colorBottom}"/></linearGradient></defs><rect width="400" height="460" rx="24" fill="#152e25"/><ellipse cx="200" cy="365" rx="72" ry="14" fill="#000000" opacity="0.45"/><rect x="136" y="75" width="128" height="285" rx="18" fill="url(#g_vase)" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/><ellipse cx="200" cy="79" rx="60" ry="9" fill="#ffffff" opacity="0.22"/><text x="200" y="422" text-anchor="middle" fill="#f4f1ea" font-family="Inter, sans-serif" font-size="16" opacity="0.9">${modeLabel}</text></svg>`;
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -1130,7 +1168,7 @@
             if (!item) return renderList();
             const linkedPages = findReferencePagesForItem(item.id);
             const activeSrc = (state.detailPhotoMode === 'uv' && item.uvReactive) ? (getItemUvImage(item) || FALLBACK_UV_SVG) : ((state.detailPhotoMode === 'bottom' && getItemBottomImage(item)) ? getItemBottomImage(item) : getItemImage(item));
-            return `<section class="fade-in py-4 pb-20"><div class="flex flex-wrap items-center justify-between gap-3 mb-6"><button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="text-gold hover:text-gold-hover font-medium text-sm">&lt; ${t('backList')}</button><div class="flex flex-wrap items-center gap-2"><button onclick="copyItemLink('${escapeHtml(item.id)}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-medium px-4 py-2 rounded-full transition">${t('shareLinkBtn')}</button>${isAdmin ? `<button onclick="openEditModal('${escapeHtml(item.id)}')" class="bg-forest-light text-cream border border-forest-hover text-xs px-4 py-2 rounded-full">${t('editItem')}</button><button onclick="confirmDeleteItem('${escapeHtml(item.id)}')" class="bg-red-900/60 text-red-100 text-xs px-4 py-2 rounded-full">${t('deleteItem')}</button>` : ''}</div></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"><div class="lg:col-span-5 space-y-5"><p class="text-gold font-semibold text-sm">${escapeHtml(item.glassworks)}</p><h2 class="font-display text-3xl sm:text-4xl text-gold">${escapeHtml(item.author)}</h2><p class="text-sm text-cream/90">${t('pattern')}: <strong>${escapeHtml(item.pattern || '—')}</strong> • ${t('year')}: <strong>${escapeHtml(item.year || '—')}</strong></p>${item.dimensions ? `<p class="text-sm text-cream/85">${escapeHtml(item.dimensions)}</p>` : ''}${tr(item.note) ? `<p class="text-sm text-cream/80 leading-relaxed">${escapeHtml(tr(item.note))}</p>` : ''}${linkedPages.length ? `<div class="pt-3 border-t border-forest-light space-y-2"><p class="text-xs uppercase tracking-widest text-gold">${t('viewInReferencePage')}</p>${linkedPages.map(({ catalog, page }) => `<button onclick="navigate('refPage', { selectedRefCatalogId: '${escapeHtml(catalog.id)}', selectedRefPageId: '${escapeHtml(page.id)}' })" class="block bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-semibold px-3.5 py-2 rounded-full transition">${escapeHtml(catalog.title)}${page.pageNumber ? ' – ' + escapeHtml(page.pageNumber) : ''}</button>`).join('')}</div>` : ''}</div><div class="lg:col-span-7"><div onclick="openLightbox('${escapeHtml(activeSrc)}', '${escapeHtml(item.author)}')" class="cursor-zoom-in bg-forest-light/40 border border-forest-hover rounded-3xl p-6 flex items-center justify-center min-h-[380px]"><img src="${escapeHtml(activeSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" class="max-h-[460px] w-auto object-contain rounded-2xl"></div></div></div></section>`;
+            return `<section class="fade-in py-4 pb-20"><div class="flex flex-wrap items-center justify-between gap-3 mb-6"><button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="text-gold hover:text-gold-hover font-medium text-sm">&lt; ${t('backList')}</button><div class="flex flex-wrap items-center gap-2"><button onclick="copyItemLink('${escapeHtml(item.id)}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-medium px-4 py-2 rounded-full transition">${t('shareLinkBtn')}</button>${isAdmin ? `<button onclick="openEditModal('${escapeHtml(item.id)}')" class="bg-forest-light text-cream border border-forest-hover text-xs px-4 py-2 rounded-full">${t('editItem')}</button><button onclick="confirmDeleteItem('${escapeHtml(item.id)}')" class="bg-red-900/60 text-red-100 text-xs px-4 py-2 rounded-full">${t('deleteItem')}</button>` : ''}</div></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"><div class="lg:col-span-5 space-y-5"><p class="text-gold font-semibold text-sm">${escapeHtml(item.glassworks)}</p><h2 class="font-display text-3xl sm:text-4xl text-gold">${escapeHtml(item.author)}</h2><p class="text-sm text-cream/90">${t('pattern')}: <strong>${escapeHtml(item.pattern || '—')}</strong> • ${t('year')}: <strong>${escapeHtml(item.year || '—')}</strong></p>${item.dimensions ? `<p class="text-sm text-cream/85">${escapeHtml(formatDimensions(item.dimensions))}</p>` : ''}${tr(item.note) ? `<p class="text-sm text-cream/80 leading-relaxed">${escapeHtml(tr(item.note))}</p>` : ''}${linkedPages.length ? `<div class="pt-3 border-t border-forest-light space-y-2"><p class="text-xs uppercase tracking-widest text-gold">${t('viewInReferencePage')}</p>${linkedPages.map(({ catalog, page }) => `<button onclick="navigate('refPage', { selectedRefCatalogId: '${escapeHtml(catalog.id)}', selectedRefPageId: '${escapeHtml(page.id)}' })" class="block bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-semibold px-3.5 py-2 rounded-full transition">${escapeHtml(catalog.title)}${page.pageNumber ? ' – ' + escapeHtml(page.pageNumber) : ''}</button>`).join('')}</div>` : ''}</div><div class="lg:col-span-7"><div onclick="openLightbox('${escapeHtml(activeSrc)}', '${escapeHtml(item.author)}')" class="cursor-zoom-in bg-forest-light/40 border border-forest-hover rounded-3xl p-6 flex items-center justify-center min-h-[380px]"><img src="${escapeHtml(activeSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" class="max-h-[460px] w-auto object-contain rounded-2xl"></div></div></div></section>`;
         }
 
         function renderCompare() {
