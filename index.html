@@ -69,6 +69,22 @@
         #floatingCompareHeader:active { cursor: grabbing; }
         .uv-toggle-track { transition: background-color 0.2s ease, border-color 0.2s ease; }
         .uv-toggle-thumb { transition: transform 0.2s ease; }
+
+        .main-photo-box,
+        .variant-thumb {
+            aspect-ratio: 3 / 4;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #152e25;
+        }
+        .main-photo-box img,
+        .variant-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-gold selection:text-forest">
@@ -594,7 +610,9 @@
                 variantsCount: 'variácií',
                 variantsTitle: 'Variácie modelu',
                 filterVariantsAll: 'Všetky',
-                filterVariantsUv: 'Len UV'
+                filterVariantsUv: 'Len UV',
+                mainPhoto: 'Hlavná',
+                backToMainPhoto: 'Späť na hlavnú'
             },
             en: {
                 adminBanner: 'Admin mode is active – changes are saved locally. To publish on GitHub, use “Export data.json” in the footer.',
@@ -702,7 +720,9 @@
                 variantsCount: 'variations',
                 variantsTitle: 'Model variations',
                 filterVariantsAll: 'All',
-                filterVariantsUv: 'UV only'
+                filterVariantsUv: 'UV only',
+                mainPhoto: 'Main',
+                backToMainPhoto: 'Back to main'
             },
             cs: {
                 adminBanner: 'Admin režim je aktivní – změny se ukládají lokálně. Pro zveřejnění na GitHubu použij v patičce „Exportovat data.json“.',
@@ -810,7 +830,9 @@
                 variantsCount: 'variací',
                 variantsTitle: 'Variace modelu',
                 filterVariantsAll: 'Všechny',
-                filterVariantsUv: 'Jen UV'
+                filterVariantsUv: 'Jen UV',
+                mainPhoto: 'Hlavní',
+                backToMainPhoto: 'Zpět na hlavní'
             }
         };
 
@@ -975,14 +997,14 @@
             view: 'hero', filterType: 'all', filterValue: '', searchQuery: '',
             selectedRefCatalogId: null, selectedRefPageId: null,
             filterGlassworks: '', filterDecade: '', filterShape: '', filterColor: '', filterHeightMin: '', filterHeightMax: '', filterUvOnly: false, sortBy: 'default',
-            selectedItemId: null, selectedVariantIndex: 0, detailVariantUvOnly: false,
+            selectedItemId: null, selectedVariantIndex: -1, detailVariantUvOnly: false,
             compareIds: [], userComparePhotoUrl: null, uvModeByItem: {}, detailPhotoMode: 'day'
         };
         let pendingConfirmAction = null;
 
         function hasVariants(item) { return Boolean(item && Array.isArray(item.variants) && item.variants.length > 0); }
         function getActiveVariant(item) {
-            if (!hasVariants(item)) return null;
+            if (!hasVariants(item) || state.selectedVariantIndex < 0) return null;
             const idx = Math.max(0, Math.min(state.selectedVariantIndex, item.variants.length - 1));
             return item.variants[idx];
         }
@@ -1026,8 +1048,11 @@
             const item = (appData.items || []).find(i => i.id === state.selectedItemId);
             if (item) {
                 const v = getActiveVariant(item);
-                if (state.detailPhotoMode === 'uv' && !(v && v.uvReactive)) state.detailPhotoMode = 'day';
-                if (state.detailPhotoMode === 'bottom' && !(v && v.bottomImage) && !getItemBottomImage(item)) state.detailPhotoMode = 'day';
+                const isUv = v ? Boolean(v.uvReactive) : Boolean(item.uvReactive);
+                if (state.detailPhotoMode === 'uv' && !isUv) state.detailPhotoMode = 'day';
+                if (state.detailPhotoMode === 'bottom' && !(v && v.bottomImage) && !getItemBottomImage(item)) {
+                    state.detailPhotoMode = 'day';
+                }
             }
             render();
         }
@@ -1100,7 +1125,7 @@
 
         window.addEventListener('hashchange', () => {
             const h = decodeURIComponent((window.location.hash || '').replace(/^#/, '').trim());
-            if (h && (appData.items || []).some(i => i.id === h)) { state.selectedItemId = h; state.selectedVariantIndex = 0; state.detailVariantUvOnly = false; state.detailPhotoMode = state.uvModeByItem[h] ? 'uv' : 'day'; state.view = 'detail'; render(); }
+            if (h && (appData.items || []).some(i => i.id === h)) { state.selectedItemId = h; state.selectedVariantIndex = -1; state.detailVariantUvOnly = false; state.detailPhotoMode = state.uvModeByItem[h] ? 'uv' : 'day'; state.view = 'detail'; render(); }
         });
 
         function saveLocalData() {
@@ -1140,7 +1165,7 @@
             if (opts.selectedRefPageId !== undefined) state.selectedRefPageId = opts.selectedRefPageId;
             if (opts.selectedItemId !== undefined) {
                 state.selectedItemId = opts.selectedItemId;
-                state.selectedVariantIndex = 0;
+                state.selectedVariantIndex = -1;
                 state.detailVariantUvOnly = false;
                 state.detailPhotoMode = state.uvModeByItem[opts.selectedItemId] ? 'uv' : 'day';
             }
@@ -1461,7 +1486,13 @@
             const displayColor = translateColorName(displayColorRaw);
             const displayUvReactive = activeVar ? Boolean(activeVar.uvReactive) : Boolean(item.uvReactive);
             const displayUvNote = (activeVar && activeVar.uvNote) ? activeVar.uvNote : item.uvNote;
-            const displayDimensions = (activeVar && activeVar.dimensions) ? activeVar.dimensions : item.dimensions;
+            const rawDim = (activeVar && activeVar.dimensions) ? activeVar.dimensions : item.dimensions;
+            const normalizedDim = (rawDim || '').toString().replace(',', '.').trim();
+            const heightNum = (activeVar && typeof activeVar.height_cm === 'number') ? activeVar.height_cm : item.height_cm;
+            const isDuplicateHeight = heightNum !== null && heightNum !== undefined && (
+                normalizedDim === String(heightNum) || normalizedDim === `${heightNum} cm`
+            );
+            const displayDimensions = isDuplicateHeight ? '' : rawDim;
             const displayHeight = (activeVar && typeof activeVar.height_cm === 'number') ? `${activeVar.height_cm} cm` : (typeof item.height_cm === 'number' ? `${item.height_cm} cm` : '');
 
             const daySrc = (activeVar && activeVar.image) ? activeVar.image.trim() : getItemImage(item);
@@ -1496,15 +1527,28 @@
                         <button type="button" onclick="state.detailVariantUvOnly = true; render();" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${state.detailVariantUvOnly ? 'bg-uv text-forest' : 'bg-forest text-uv border border-uv/40 hover:bg-forest-hover'}">${t('filterVariantsUv')} (${uvCount})</button>
                     </div>` : '';
 
+                const mainIsSelected = state.selectedVariantIndex === -1;
+                const mainThumb = `
+                    <button type="button" onclick="selectVariant(-1)" class="group text-left rounded-2xl overflow-hidden bg-forest border-2 transition ${mainIsSelected ? 'border-gold ring-2 ring-gold/40' : 'border-forest-hover hover:border-gold/50'}">
+                        <div class="variant-thumb relative">
+                            <img src="${escapeHtml(getItemImage(item))}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(t('mainPhoto'))}" loading="lazy" class="group-hover:scale-105 transition duration-300">
+                            ${item.uvReactive ? `<span class="absolute top-1.5 right-1.5 bg-uv text-forest text-[9px] font-bold px-1.5 py-0.5 rounded-full">UV</span>` : ''}
+                        </div>
+                        <div class="px-2 py-1.5 bg-forest-light/80">
+                            <p class="text-[11px] font-semibold truncate ${mainIsSelected ? 'text-gold' : 'text-cream'}">${escapeHtml(t('mainPhoto'))}</p>
+                            ${typeof item.height_cm === 'number' ? `<p class="text-[10px] text-cream/60">${item.height_cm} cm</p>` : ''}
+                        </div>
+                    </button>`;
+
                 const thumbs = filteredVars.map(({ v, idx }) => {
                     const isSelected = idx === state.selectedVariantIndex;
                     const thumbSrc = (v.image || '').trim() || FALLBACK_VASE_SVG;
                     const label = translateColorName(v.color || `#${idx + 1}`);
                     return `
                         <button type="button" onclick="selectVariant(${idx})" class="group text-left rounded-2xl overflow-hidden bg-forest border-2 transition ${isSelected ? 'border-gold ring-2 ring-gold/40' : 'border-forest-hover hover:border-gold/50'}">
-                            <div class="aspect-square bg-forest overflow-hidden relative flex items-center justify-center">
-                                <img src="${escapeHtml(thumbSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(label)}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition">
-                                ${v.uvReactive ? `<span class="absolute top-1 right-1 bg-uv text-forest text-[9px] font-bold px-1.5 py-0.5 rounded-full">UV</span>` : ''}
+                            <div class="variant-thumb relative">
+                                <img src="${escapeHtml(thumbSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(label)}" loading="lazy" class="group-hover:scale-105 transition duration-300">
+                                ${v.uvReactive ? `<span class="absolute top-1.5 right-1.5 bg-uv text-forest text-[9px] font-bold px-1.5 py-0.5 rounded-full">UV</span>` : ''}
                             </div>
                             <div class="px-2 py-1.5 bg-forest-light/80">
                                 <p class="text-[11px] font-semibold truncate ${isSelected ? 'text-gold' : 'text-cream'}">${escapeHtml(label)}</p>
@@ -1513,13 +1557,21 @@
                         </button>`;
                 }).join('');
 
+                const backToMainBtn = state.selectedVariantIndex !== -1
+                    ? `<button type="button" onclick="selectVariant(-1)" class="text-xs font-semibold text-gold hover:text-gold-hover bg-forest border border-gold/40 px-3 py-1 rounded-full transition">&larr; ${t('backToMainPhoto')}</button>`
+                    : '';
+
                 variantsHtml = `
                     <div class="mt-5 bg-forest-light/50 border border-forest-hover rounded-3xl p-4 sm:p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <p class="text-xs uppercase tracking-widest text-gold font-semibold">${t('variantsTitle')} (${item.variants.length})</p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="text-xs uppercase tracking-widest text-gold font-semibold">${t('variantsTitle')} (${item.variants.length})</p>
+                                ${backToMainBtn}
+                            </div>
                             ${filterPills}
                         </div>
                         <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
+                            ${mainThumb}
                             ${thumbs}
                         </div>
                     </div>`;
@@ -1546,8 +1598,10 @@
                             ${linkedPages.length ? `<div class="pt-3 border-t border-forest-light space-y-2"><p class="text-xs uppercase tracking-widest text-gold">${t('viewInReferencePage')}</p>${linkedPages.map(({ catalog, page }) => `<button onclick="navigate('refPage', { selectedRefCatalogId: '${escapeHtml(catalog.id)}', selectedRefPageId: '${escapeHtml(page.id)}' })" class="block bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-semibold px-3.5 py-2 rounded-full transition">${escapeHtml(catalog.title)}${page.pageNumber ? ' – ' + escapeHtml(page.pageNumber) : ''}</button>`).join('')}</div>` : ''}
                         </div>
                         <div class="lg:col-span-7">
-                            <div onclick="openLightbox('${escapeHtml(activeSrc)}', '${escapeHtml(item.author)}${displayColor ? ' – ' + escapeHtml(displayColor) : ''}')" class="cursor-zoom-in bg-forest-light/40 border border-forest-hover rounded-3xl p-6 flex items-center justify-center min-h-[380px]">
-                                <img src="${escapeHtml(activeSrc)}" onerror="this.onerror=null;this.src='${state.detailPhotoMode === 'uv' ? FALLBACK_UV_SVG : FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" class="max-h-[460px] w-auto object-contain rounded-2xl">
+                            <div onclick="openLightbox('${escapeHtml(activeSrc)}', '${escapeHtml(item.author)}${displayColor ? ' – ' + escapeHtml(displayColor) : ''}')" class="cursor-zoom-in bg-forest-light/40 border border-forest-hover rounded-3xl p-4 sm:p-6 flex items-center justify-center">
+                                <div class="main-photo-box w-full max-w-[380px] shadow-2xl border border-forest-hover">
+                                    <img src="${escapeHtml(activeSrc)}" onerror="this.onerror=null;this.src='${state.detailPhotoMode === 'uv' ? FALLBACK_UV_SVG : FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}">
+                                </div>
                             </div>
                             ${modeButtons.length ? `<div class="flex flex-wrap items-center justify-center gap-2 mt-4">${modeButtons.join('')}</div>` : ''}
                             ${variantsHtml}
