@@ -190,7 +190,7 @@
 
     <!-- ADD / EDIT ITEM MODAL -->
     <div id="addModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="bg-forest border border-gold/40 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 fade-in">
+        <div class="bg-forest border border-gold/40 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 fade-in">
             <div class="flex items-center justify-between mb-6">
                 <h2 id="addModalTitle" class="font-display text-2xl text-cream tracking-wide">Pridať nový kus</h2>
                 <button onclick="closeAddModal()" class="text-cream/60 hover:text-gold p-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
@@ -234,7 +234,7 @@
                         <input type="text" id="newShape" placeholder="napr. valec, misa, fľaša" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                     </div>
                     <div>
-                        <label class="block text-gold font-medium mb-1">Farba (pre filter)</label>
+                        <label class="block text-gold font-medium mb-1">Farba hlavná (pre filter)</label>
                         <input type="text" id="newColor" placeholder="napr. zelená, ambrová" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                     </div>
                 </div>
@@ -303,6 +303,19 @@
                         <input type="text" id="newBottomImageUrl" placeholder="fotky/vizner-7629-dno.webp" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                     </div>
                 </div>
+
+                <!-- VARIANTY / FAREBNÉ VARIÁCIE -->
+                <div class="bg-forest-light/60 border border-gold/30 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs uppercase tracking-wider text-gold font-bold">Farebné / kusové variácie (voliteľné)</p>
+                            <p class="text-[11px] text-cream/65">Môžeš pridať aj rovnaké farby (napr. zelená, ružová, zelená, modrá). Názvy farieb sa automaticky prekladajú do SK / EN / CS.</p>
+                        </div>
+                        <button type="button" onclick="addVariantRow()" class="bg-gold hover:bg-gold-hover text-forest text-xs font-bold px-3.5 py-1.5 rounded-full transition shrink-0">+ Pridať variáciu</button>
+                    </div>
+                    <div id="variantsContainer" class="space-y-2.5"></div>
+                </div>
+
                 <div class="pt-4 flex items-center justify-end gap-3">
                     <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 rounded-full text-cream/80 hover:text-cream transition">Zrušiť</button>
                     <button type="submit" class="bg-gold hover:bg-gold-hover text-forest font-semibold px-6 py-2.5 rounded-full transition">Uložiť</button>
@@ -577,7 +590,11 @@
                 photoDay: 'Klasika',
                 photoUv: 'UV svetlo',
                 photoBottom: 'Dno / detail',
-                uvReactionLabel: 'UV reakcia'
+                uvReactionLabel: 'UV reakcia',
+                variantsCount: 'variácií',
+                variantsTitle: 'Variácie modelu',
+                filterVariantsAll: 'Všetky',
+                filterVariantsUv: 'Len UV'
             },
             en: {
                 adminBanner: 'Admin mode is active – changes are saved locally. To publish on GitHub, use “Export data.json” in the footer.',
@@ -681,7 +698,11 @@
                 photoDay: 'Daylight',
                 photoUv: 'UV light',
                 photoBottom: 'Base / detail',
-                uvReactionLabel: 'UV reaction'
+                uvReactionLabel: 'UV reaction',
+                variantsCount: 'variations',
+                variantsTitle: 'Model variations',
+                filterVariantsAll: 'All',
+                filterVariantsUv: 'UV only'
             },
             cs: {
                 adminBanner: 'Admin režim je aktivní – změny se ukládají lokálně. Pro zveřejnění na GitHubu použij v patičce „Exportovat data.json“.',
@@ -785,7 +806,11 @@
                 photoDay: 'Klasika',
                 photoUv: 'UV světlo',
                 photoBottom: 'Dno / detail',
-                uvReactionLabel: 'UV reakce'
+                uvReactionLabel: 'UV reakce',
+                variantsCount: 'variací',
+                variantsTitle: 'Variace modelu',
+                filterVariantsAll: 'Všechny',
+                filterVariantsUv: 'Jen UV'
             }
         };
 
@@ -798,6 +823,75 @@
         function escapeHtml(str) { return (str || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
         function getAuthorSurname(author) { const p = (author || '').trim().split(/\s+/); return normalizeText(p.length ? p[p.length - 1] : ''); }
         function getYearNumber(yearStr) { const m = (yearStr || '').toString().match(/\d{4}/); return m ? parseInt(m[0], 10) : null; }
+
+        // Lokálny slovník pre automatický preklad farieb (vrátane viacslovných kombinácií ako "ružová zelená")
+        const COLOR_DICT = {
+            zelena: { sk: 'zelená', en: 'green', cs: 'zelená' },
+            zeleny: { sk: 'zelený', en: 'green', cs: 'zelený' },
+            zelen: { sk: 'zelená', en: 'green', cs: 'zelená' },
+            ruzova: { sk: 'ružová', en: 'pink', cs: 'růžová' },
+            ruzovy: { sk: 'ružový', en: 'pink', cs: 'růžový' },
+            modra: { sk: 'modrá', en: 'blue', cs: 'modrá' },
+            modry: { sk: 'modrý', en: 'blue', cs: 'modrý' },
+            ambrova: { sk: 'ambrová', en: 'amber', cs: 'jantarová' },
+            amber: { sk: 'ambrová', en: 'amber', cs: 'jantarová' },
+            jantarova: { sk: 'jantárová', en: 'amber', cs: 'jantarová' },
+            cira: { sk: 'číra', en: 'clear', cs: 'čirá' },
+            ciry: { sk: 'číry', en: 'clear', cs: 'čirý' },
+            clear: { sk: 'číra', en: 'clear', cs: 'čirá' },
+            fialova: { sk: 'fialová', en: 'purple', cs: 'fialová' },
+            cervena: { sk: 'červená', en: 'red', cs: 'červená' },
+            rubinova: { sk: 'rubínová', en: 'ruby', cs: 'rubínová' },
+            zlta: { sk: 'žltá', en: 'yellow', cs: 'žlutá' },
+            zluta: { sk: 'žltá', en: 'yellow', cs: 'žlutá' },
+            oranzova: { sk: 'oranžová', en: 'orange', cs: 'oranžová' },
+            dymova: { sk: 'dymová', en: 'smoky', cs: 'kouřová' },
+            kourova: { sk: 'dymová', en: 'smoky', cs: 'kouřová' },
+            opalova: { sk: 'opálová', en: 'opal', cs: 'opálová' },
+            uranova: { sk: 'uránová', en: 'uranium', cs: 'uranová' },
+            kadmium: { sk: 'kadmium', en: 'cadmium', cs: 'kadmium' },
+            kadmiova: { sk: 'kadmiová', en: 'cadmium', cs: 'kadmiová' },
+            selenova: { sk: 'selénová', en: 'selenium', cs: 'selenová' },
+            tyrkysova: { sk: 'tyrkysová', en: 'turquoise', cs: 'tyrkysová' },
+            hneda: { sk: 'hnedá', en: 'brown', cs: 'hnědá' },
+            cierna: { sk: 'čierna', en: 'black', cs: 'černá' },
+            cerna: { sk: 'čierna', en: 'black', cs: 'černá' },
+            biela: { sk: 'biela', en: 'white', cs: 'bílá' },
+            bila: { sk: 'biela', en: 'white', cs: 'bílá' },
+            siva: { sk: 'sivá', en: 'grey', cs: 'šedá' },
+            seda: { sk: 'sivá', en: 'grey', cs: 'šedá' },
+            zlata: { sk: 'zlatá', en: 'gold', cs: 'zlatá' },
+            olivova: { sk: 'olivová', en: 'olive', cs: 'olivová' },
+            smaragdova: { sk: 'smaragdová', en: 'emerald', cs: 'smaragdová' },
+            kobaltova: { sk: 'kobaltová', en: 'cobalt', cs: 'kobaltová' },
+            akvamarinova: { sk: 'akvamarínová', en: 'aquamarine', cs: 'akvamarínová' },
+            tmava: { sk: 'tmavá', en: 'dark', cs: 'tmavá' },
+            tmavo: { sk: 'tmavo', en: 'dark', cs: 'tmavě' },
+            tmave: { sk: 'tmavo', en: 'dark', cs: 'tmavě' },
+            svetla: { sk: 'svetlá', en: 'light', cs: 'světlá' },
+            svetlo: { sk: 'svetlo', en: 'light', cs: 'světle' },
+            svetle: { sk: 'svetlo', en: 'light', cs: 'světle' },
+            neonova: { sk: 'neónová', en: 'neon', cs: 'neonová' },
+            matna: { sk: 'matná', en: 'frosted', cs: 'matná' },
+            perletova: { sk: 'perleťová', en: 'iridescent', cs: 'perleťová' },
+            vaselinova: { sk: 'vazelínová', en: 'vaseline', cs: 'vazelínová' },
+            vazelinova: { sk: 'vazelínová', en: 'vaseline', cs: 'vazelínová' },
+            rosalinova: { sk: 'rosalínová', en: 'rosaline', cs: 'rosalínová' },
+            alexandritova: { sk: 'alexandritová', en: 'alexandrite', cs: 'alexandritová' },
+            podjimenova: { sk: 'podjímaná', en: 'cased', cs: 'podjímaná' },
+            sommerso: { sk: 'sommerso', en: 'sommerso', cs: 'sommerso' }
+        };
+
+        function translateColorName(colorStr, lang = currentLang) {
+            if (!colorStr) return '';
+            return colorStr.toString().trim().split(/(\s*[,\/+\-]\s*|\s+)/).map(part => {
+                const key = normalizeText(part);
+                if (COLOR_DICT[key] && COLOR_DICT[key][lang]) {
+                    return COLOR_DICT[key][lang];
+                }
+                return part;
+            }).join('');
+        }
 
         function formatDimensions(dimStr) {
             if (!dimStr) return '';
@@ -870,7 +964,8 @@
                 {
                     id: 'vizner-7629-25', glassworks: 'Škrdlovice', author: 'František Vízner', category: 'autori', pattern: '7629/25', year: '1976', height_cm: 25, shape: 'valec', color: 'zelená', uvReactive: false, uvNote: '', isNew: true, dimensions: 'Výška 25 cm, priemer 8,5 cm, váha cca 1,8 kg',
                     note: { sk: 'Zelená valcovitá váza so štruktúrovaným prúžkovaným dekorom a masívnym čírym dnom.', en: 'Green cylindrical vase with textured ribbed decor.', cs: 'Zelená válcovitá váza se strukturovaným proužkovaným dekorem.' },
-                    sourceUrl: '', image: 'fotky/vizner-7629-denne.jpg', uvImage: '', bottomImage: ''
+                    sourceUrl: '', image: 'fotky/vizner-7629-denne.jpg', uvImage: '', bottomImage: '',
+                    variants: []
                 }
             ]
         };
@@ -880,16 +975,62 @@
             view: 'hero', filterType: 'all', filterValue: '', searchQuery: '',
             selectedRefCatalogId: null, selectedRefPageId: null,
             filterGlassworks: '', filterDecade: '', filterShape: '', filterColor: '', filterHeightMin: '', filterHeightMax: '', filterUvOnly: false, sortBy: 'default',
-            selectedItemId: null, compareIds: [], userComparePhotoUrl: null, uvModeByItem: {}, detailPhotoMode: 'day'
+            selectedItemId: null, selectedVariantIndex: 0, detailVariantUvOnly: false,
+            compareIds: [], userComparePhotoUrl: null, uvModeByItem: {}, detailPhotoMode: 'day'
         };
         let pendingConfirmAction = null;
 
-        function getItemImage(item) { return (item && typeof item.image === 'string' && item.image.trim()) ? item.image.trim() : FALLBACK_VASE_SVG; }
-        function getItemUvImage(item) { return (item && typeof item.uvImage === 'string' && item.uvImage.trim()) ? item.uvImage.trim() : ''; }
+        function hasVariants(item) { return Boolean(item && Array.isArray(item.variants) && item.variants.length > 0); }
+        function getActiveVariant(item) {
+            if (!hasVariants(item)) return null;
+            const idx = Math.max(0, Math.min(state.selectedVariantIndex, item.variants.length - 1));
+            return item.variants[idx];
+        }
+        function getItemHeightRange(item) {
+            const heights = [];
+            if (typeof item.height_cm === 'number' && !Number.isNaN(item.height_cm)) heights.push(item.height_cm);
+            if (hasVariants(item)) {
+                item.variants.forEach(v => {
+                    if (typeof v.height_cm === 'number' && !Number.isNaN(v.height_cm)) heights.push(v.height_cm);
+                });
+            }
+            if (!heights.length) return '';
+            const min = Math.min(...heights), max = Math.max(...heights);
+            return min === max ? `${min} cm` : `${min}–${max} cm`;
+        }
+        function itemHasAnyUv(item) {
+            if (!item) return false;
+            if (item.uvReactive) return true;
+            if (hasVariants(item)) return item.variants.some(v => Boolean(v.uvReactive));
+            return false;
+        }
+        function getItemImage(item) {
+            if (item && typeof item.image === 'string' && item.image.trim()) return item.image.trim();
+            if (hasVariants(item) && item.variants[0].image) return item.variants[0].image.trim();
+            return FALLBACK_VASE_SVG;
+        }
+        function getItemUvImage(item) {
+            if (item && typeof item.uvImage === 'string' && item.uvImage.trim()) return item.uvImage.trim();
+            if (hasVariants(item)) {
+                const uvVar = item.variants.find(v => v.uvImage && v.uvImage.trim());
+                if (uvVar) return uvVar.uvImage.trim();
+            }
+            return '';
+        }
         function getItemBottomImage(item) { return (item && typeof item.bottomImage === 'string' && item.bottomImage.trim()) ? item.bottomImage.trim() : ''; }
-        function getCardActiveImage(item) { return (item && item.uvReactive && state.uvModeByItem[item.id]) ? (getItemUvImage(item) || FALLBACK_UV_SVG) : getItemImage(item); }
+        function getCardActiveImage(item) { return (itemHasAnyUv(item) && state.uvModeByItem[item.id]) ? (getItemUvImage(item) || FALLBACK_UV_SVG) : getItemImage(item); }
         function toggleCardUv(id) { state.uvModeByItem[id] = !state.uvModeByItem[id]; render(); }
         function setDetailPhotoMode(mode) { state.detailPhotoMode = mode; if (state.selectedItemId) state.uvModeByItem[state.selectedItemId] = (mode === 'uv'); render(); }
+        function selectVariant(idx) {
+            state.selectedVariantIndex = idx;
+            const item = (appData.items || []).find(i => i.id === state.selectedItemId);
+            if (item) {
+                const v = getActiveVariant(item);
+                if (state.detailPhotoMode === 'uv' && !(v && v.uvReactive)) state.detailPhotoMode = 'day';
+                if (state.detailPhotoMode === 'bottom' && !(v && v.bottomImage) && !getItemBottomImage(item)) state.detailPhotoMode = 'day';
+            }
+            render();
+        }
 
         function findReferencePagesForItem(itemId) {
             const matches = [];
@@ -927,7 +1068,18 @@
                     shape: item.shape || '', color: item.color || '', uvReactive: Boolean(item.uvReactive), uvNote: item.uvNote || '', isNew: Boolean(item.isNew),
                     dimensions: item.dimensions || '', note: item.note || item.description || { sk: '', en: '', cs: '' },
                     sourceUrl: item.sourceUrl || item.source || '', referenceUrl: item.referenceUrl || '', referenceLabel: item.referenceLabel || '',
-                    image: item.image || '', uvImage: item.uvImage || '', bottomImage: item.bottomImage || ''
+                    image: item.image || '', uvImage: item.uvImage || '', bottomImage: item.bottomImage || '',
+                    variants: Array.isArray(item.variants) ? item.variants.map((v, idx) => ({
+                        id: v.id || ('var-' + idx + '-' + Math.random().toString(36).slice(2, 6)),
+                        color: v.color || '',
+                        image: v.image || '',
+                        uvImage: v.uvImage || '',
+                        bottomImage: v.bottomImage || '',
+                        uvReactive: Boolean(v.uvReactive),
+                        uvNote: v.uvNote || '',
+                        height_cm: (v.height_cm !== undefined && v.height_cm !== '' && v.height_cm !== null) ? Number(v.height_cm) : null,
+                        dimensions: v.dimensions || ''
+                    })).filter(v => v.color || v.image) : []
                 }));
             }
             return safe;
@@ -948,7 +1100,7 @@
 
         window.addEventListener('hashchange', () => {
             const h = decodeURIComponent((window.location.hash || '').replace(/^#/, '').trim());
-            if (h && (appData.items || []).some(i => i.id === h)) { state.selectedItemId = h; state.detailPhotoMode = state.uvModeByItem[h] ? 'uv' : 'day'; state.view = 'detail'; render(); }
+            if (h && (appData.items || []).some(i => i.id === h)) { state.selectedItemId = h; state.selectedVariantIndex = 0; state.detailVariantUvOnly = false; state.detailPhotoMode = state.uvModeByItem[h] ? 'uv' : 'day'; state.view = 'detail'; render(); }
         });
 
         function saveLocalData() {
@@ -986,7 +1138,12 @@
             if (opts.filterValue !== undefined) state.filterValue = opts.filterValue;
             if (opts.selectedRefCatalogId !== undefined) state.selectedRefCatalogId = opts.selectedRefCatalogId;
             if (opts.selectedRefPageId !== undefined) state.selectedRefPageId = opts.selectedRefPageId;
-            if (opts.selectedItemId !== undefined) { state.selectedItemId = opts.selectedItemId; state.detailPhotoMode = state.uvModeByItem[opts.selectedItemId] ? 'uv' : 'day'; }
+            if (opts.selectedItemId !== undefined) {
+                state.selectedItemId = opts.selectedItemId;
+                state.selectedVariantIndex = 0;
+                state.detailVariantUvOnly = false;
+                state.detailPhotoMode = state.uvModeByItem[opts.selectedItemId] ? 'uv' : 'day';
+            }
             if (view === 'detail' && state.selectedItemId) {
                 const th = '#' + encodeURIComponent(state.selectedItemId);
                 if (window.location.hash !== th) history.replaceState(null, '', window.location.pathname + window.location.search + th);
@@ -1028,15 +1185,41 @@
             else if (state.filterType === 'category' && state.filterValue) items = items.filter(i => i.category === state.filterValue);
             if (state.searchQuery.trim()) {
                 const q = normalizeText(state.searchQuery.trim());
-                items = items.filter(i => normalizeText([i.author, i.glassworks, i.pattern, i.year, i.shape, i.color, i.uvNote, i.dimensions, tr(i.note)].join(' ')).includes(q));
+                items = items.filter(i => {
+                    const variantColors = hasVariants(i)
+                        ? i.variants.map(v => `${v.color} ${translateColorName(v.color, 'en')} ${translateColorName(v.color, 'cs')} ${v.uvNote || ''}`).join(' ')
+                        : '';
+                    return normalizeText([i.author, i.glassworks, i.pattern, i.year, i.shape, i.color, translateColorName(i.color, 'en'), translateColorName(i.color, 'cs'), i.uvNote, i.dimensions, tr(i.note), variantColors].join(' ')).includes(q);
+                });
             }
             if (state.filterGlassworks) items = items.filter(i => i.glassworks === state.filterGlassworks);
             if (state.filterDecade) { const d = parseInt(state.filterDecade, 10); items = items.filter(i => { const y = getYearNumber(i.year); return y !== null && y >= d && y <= d + 9; }); }
             if (state.filterShape) items = items.filter(i => normalizeText(i.shape) === normalizeText(state.filterShape));
-            if (state.filterColor) items = items.filter(i => normalizeText(i.color) === normalizeText(state.filterColor));
-            if (state.filterHeightMin !== '') { const minH = Number(state.filterHeightMin); if (!Number.isNaN(minH)) items = items.filter(i => typeof i.height_cm === 'number' && i.height_cm >= minH); }
-            if (state.filterHeightMax !== '') { const maxH = Number(state.filterHeightMax); if (!Number.isNaN(maxH)) items = items.filter(i => typeof i.height_cm === 'number' && i.height_cm <= maxH); }
-            if (state.filterUvOnly) items = items.filter(i => Boolean(i.uvReactive));
+            if (state.filterColor) {
+                const fc = normalizeText(state.filterColor);
+                items = items.filter(i => {
+                    if (normalizeText(i.color) === fc) return true;
+                    if (hasVariants(i)) return i.variants.some(v => normalizeText(v.color) === fc);
+                    return false;
+                });
+            }
+            if (state.filterHeightMin !== '') {
+                const minH = Number(state.filterHeightMin);
+                if (!Number.isNaN(minH)) items = items.filter(i => {
+                    if (typeof i.height_cm === 'number' && i.height_cm >= minH) return true;
+                    if (hasVariants(i)) return i.variants.some(v => typeof v.height_cm === 'number' && v.height_cm >= minH);
+                    return false;
+                });
+            }
+            if (state.filterHeightMax !== '') {
+                const maxH = Number(state.filterHeightMax);
+                if (!Number.isNaN(maxH)) items = items.filter(i => {
+                    if (typeof i.height_cm === 'number' && i.height_cm <= maxH) return true;
+                    if (hasVariants(i)) return i.variants.some(v => typeof v.height_cm === 'number' && v.height_cm <= maxH);
+                    return false;
+                });
+            }
+            if (state.filterUvOnly) items = items.filter(i => itemHasAnyUv(i));
             if (state.sortBy === 'author-surname') items.sort((a, b) => getAuthorSurname(a.author).localeCompare(getAuthorSurname(b.author), 'sk'));
             else if (state.sortBy === 'year-asc') items.sort((a, b) => (getYearNumber(a.year) ?? 9999) - (getYearNumber(b.year) ?? 9999));
             else if (state.sortBy === 'year-desc') items.sort((a, b) => (getYearNumber(b.year) ?? 0) - (getYearNumber(a.year) ?? 0));
@@ -1055,7 +1238,6 @@
         function renderHero() {
             const items = appData.items || [];
             const featured = items[0];
-            const recentItems = items.slice(0, 3);
             const featuredCard = featured ? `
                 <div class="lg:col-span-5">
                     <div class="bg-forest-light/80 border border-forest-hover rounded-3xl p-6 sm:p-8 shadow-2xl">
@@ -1168,13 +1350,18 @@
                 heading = cat ? escapeHtml(tr(cat.name)) : escapeHtml(state.filterValue);
             }
 
-            // Unique filter options from full dataset
+            // Unique filter options from full dataset (including variants)
             const gwOptions = Array.from(new Set([...(appData.glassworks || []), ...allItems.map(i => i.glassworks).filter(Boolean)])).sort((a, b) => a.localeCompare(b, 'sk'));
             const decadeSet = new Set();
             allItems.forEach(i => { const y = getYearNumber(i.year); if (y !== null) decadeSet.add(Math.floor(y / 10) * 10); });
             const decadeOptions = Array.from(decadeSet).sort((a, b) => a - b);
             const shapeOptions = Array.from(new Set(allItems.map(i => (i.shape || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'sk'));
-            const colorOptions = Array.from(new Set(allItems.map(i => (i.color || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'sk'));
+            const colorSet = new Set();
+            allItems.forEach(i => {
+                if ((i.color || '').trim()) colorSet.add(i.color.trim());
+                if (hasVariants(i)) i.variants.forEach(v => { if ((v.color || '').trim()) colorSet.add(v.color.trim()); });
+            });
+            const colorOptions = Array.from(colorSet).sort((a, b) => translateColorName(a).localeCompare(translateColorName(b), currentLang));
 
             const hasActiveFilters = Boolean(
                 state.searchQuery.trim() || state.filterGlassworks || state.filterDecade || state.filterShape ||
@@ -1210,7 +1397,7 @@
                             <label class="block text-gold/90 text-[11px] font-semibold mb-1">${t('filterColor')}</label>
                             <select onchange="state.filterColor = this.value; render();" class="w-full bg-forest text-cream rounded-xl px-3 py-2 border border-forest-hover focus:outline-none focus:border-gold">
                                 <option value="">${t('filterAll')}</option>
-                                ${colorOptions.map(c => `<option value="${escapeHtml(c)}" ${normalizeText(state.filterColor) === normalizeText(c) ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                                ${colorOptions.map(c => `<option value="${escapeHtml(c)}" ${normalizeText(state.filterColor) === normalizeText(c) ? 'selected' : ''}>${escapeHtml(translateColorName(c))}</option>`).join('')}
                             </select>
                         </div>
                         <div>
@@ -1251,9 +1438,12 @@
             `;
 
             const cards = items.map(item => {
-                const isUvOn = Boolean(item.uvReactive && state.uvModeByItem[item.id]);
-                const uvBadge = item.uvReactive ? `<button type="button" onclick="event.stopPropagation(); toggleCardUv('${escapeHtml(item.id)}')" class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full border transition ${isUvOn ? 'bg-uv text-forest border-uv shadow' : 'bg-forest/85 text-uv border-uv/50 hover:bg-forest'}" title="${t('photoUv')}">UV</button>` : '';
-                return `<div class="bg-forest-light border ${state.compareIds.includes(item.id) ? 'border-gold' : 'border-forest-hover'} rounded-2xl overflow-hidden shadow-lg flex flex-col"><div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer aspect-square bg-forest overflow-hidden flex items-center justify-center relative"><img src="${escapeHtml(getCardActiveImage(item))}" onerror="this.onerror=null;this.src='${isUvOn ? FALLBACK_UV_SVG : FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" loading="lazy" class="w-full h-full object-contain">${uvBadge}</div><div class="p-3.5 flex-1 flex flex-col justify-between gap-2"><div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer"><p class="text-[10px] text-cream/60 truncate">${escapeHtml(item.glassworks)}${item.year ? ' • ' + escapeHtml(item.year) : ''}</p><h3 class="font-display text-lg text-gold truncate">${escapeHtml(item.author)}</h3><p class="text-xs text-cream/85 truncate">${t('pattern')}: ${escapeHtml(item.pattern)}</p></div><div class="flex items-center justify-between pt-2 border-t border-forest/60"><label class="inline-flex items-center gap-1.5 text-[11px] text-cream/80 cursor-pointer"><input type="checkbox" ${state.compareIds.includes(item.id) ? 'checked' : ''} onchange="toggleCompare('${escapeHtml(item.id)}')" class="accent-gold w-3.5 h-3.5 rounded"><span>${t('compare')}</span></label><button onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="text-[11px] font-semibold text-gold hover:underline">${t('detail')} &gt;</button></div></div></div>`;
+                const anyUv = itemHasAnyUv(item);
+                const isUvOn = Boolean(anyUv && state.uvModeByItem[item.id]);
+                const uvBadge = anyUv ? `<button type="button" onclick="event.stopPropagation(); toggleCardUv('${escapeHtml(item.id)}')" class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full border transition ${isUvOn ? 'bg-uv text-forest border-uv shadow' : 'bg-forest/85 text-uv border-uv/50 hover:bg-forest'}" title="${t('photoUv')}">UV</button>` : '';
+                const variantBadge = hasVariants(item) ? `<span class="absolute bottom-2.5 left-2.5 bg-forest/90 text-gold border border-gold/40 text-[10px] font-bold px-2 py-0.5 rounded-full shadow">${item.variants.length} ${t('variantsCount')}</span>` : '';
+                const heightRange = getItemHeightRange(item);
+                return `<div class="bg-forest-light border ${state.compareIds.includes(item.id) ? 'border-gold' : 'border-forest-hover'} rounded-2xl overflow-hidden shadow-lg flex flex-col"><div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer aspect-square bg-forest overflow-hidden flex items-center justify-center relative"><img src="${escapeHtml(getCardActiveImage(item))}" onerror="this.onerror=null;this.src='${isUvOn ? FALLBACK_UV_SVG : FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" loading="lazy" class="w-full h-full object-contain">${uvBadge}${variantBadge}</div><div class="p-3.5 flex-1 flex flex-col justify-between gap-2"><div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer"><p class="text-[10px] text-cream/60 truncate">${escapeHtml(item.glassworks)}${item.year ? ' • ' + escapeHtml(item.year) : ''}${heightRange ? ' • ' + escapeHtml(heightRange) : ''}</p><h3 class="font-display text-lg text-gold truncate">${escapeHtml(item.author)}</h3><p class="text-xs text-cream/85 truncate">${t('pattern')}: ${escapeHtml(item.pattern)}</p></div><div class="flex items-center justify-between pt-2 border-t border-forest/60"><label class="inline-flex items-center gap-1.5 text-[11px] text-cream/80 cursor-pointer"><input type="checkbox" ${state.compareIds.includes(item.id) ? 'checked' : ''} onchange="toggleCompare('${escapeHtml(item.id)}')" class="accent-gold w-3.5 h-3.5 rounded"><span>${t('compare')}</span></label><button onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="text-[11px] font-semibold text-gold hover:underline">${t('detail')} &gt;</button></div></div></div>`;
             }).join('');
 
             const emptyState = `<div class="col-span-full bg-forest-light/50 border border-forest-hover rounded-3xl p-10 text-center space-y-4"><p class="text-cream/80 text-sm sm:text-base">${t('noResults')}</p><button onclick="resetAllFilters()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-6 py-2.5 rounded-full transition">${t('showAll')}</button></div>`;
@@ -1265,8 +1455,105 @@
             const item = (appData.items || []).find(i => i.id === state.selectedItemId) || (appData.items || [])[0];
             if (!item) return renderList();
             const linkedPages = findReferencePagesForItem(item.id);
-            const activeSrc = (state.detailPhotoMode === 'uv' && item.uvReactive) ? (getItemUvImage(item) || FALLBACK_UV_SVG) : ((state.detailPhotoMode === 'bottom' && getItemBottomImage(item)) ? getItemBottomImage(item) : getItemImage(item));
-            return `<section class="fade-in py-4 pb-20"><div class="flex flex-wrap items-center justify-between gap-3 mb-6"><button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="text-gold hover:text-gold-hover font-medium text-sm">&lt; ${t('backList')}</button><div class="flex flex-wrap items-center gap-2"><button onclick="copyItemLink('${escapeHtml(item.id)}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-medium px-4 py-2 rounded-full transition">${t('shareLinkBtn')}</button>${isAdmin ? `<button onclick="openEditModal('${escapeHtml(item.id)}')" class="bg-forest-light text-cream border border-forest-hover text-xs px-4 py-2 rounded-full">${t('editItem')}</button><button onclick="confirmDeleteItem('${escapeHtml(item.id)}')" class="bg-red-900/60 text-red-100 text-xs px-4 py-2 rounded-full">${t('deleteItem')}</button>` : ''}</div></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"><div class="lg:col-span-5 space-y-5"><p class="text-gold font-semibold text-sm">${escapeHtml(item.glassworks)}</p><h2 class="font-display text-3xl sm:text-4xl text-gold">${escapeHtml(item.author)}</h2><p class="text-sm text-cream/90">${t('pattern')}: <strong>${escapeHtml(item.pattern || '—')}</strong> • ${t('year')}: <strong>${escapeHtml(item.year || '—')}</strong></p>${item.dimensions ? `<p class="text-sm text-cream/85">${escapeHtml(formatDimensions(item.dimensions))}</p>` : ''}${tr(item.note) ? `<p class="text-sm text-cream/80 leading-relaxed">${escapeHtml(tr(item.note))}</p>` : ''}${linkedPages.length ? `<div class="pt-3 border-t border-forest-light space-y-2"><p class="text-xs uppercase tracking-widest text-gold">${t('viewInReferencePage')}</p>${linkedPages.map(({ catalog, page }) => `<button onclick="navigate('refPage', { selectedRefCatalogId: '${escapeHtml(catalog.id)}', selectedRefPageId: '${escapeHtml(page.id)}' })" class="block bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-semibold px-3.5 py-2 rounded-full transition">${escapeHtml(catalog.title)}${page.pageNumber ? ' – ' + escapeHtml(page.pageNumber) : ''}</button>`).join('')}</div>` : ''}</div><div class="lg:col-span-7"><div onclick="openLightbox('${escapeHtml(activeSrc)}', '${escapeHtml(item.author)}')" class="cursor-zoom-in bg-forest-light/40 border border-forest-hover rounded-3xl p-6 flex items-center justify-center min-h-[380px]"><img src="${escapeHtml(activeSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" class="max-h-[460px] w-auto object-contain rounded-2xl"></div></div></div></section>`;
+            const activeVar = getActiveVariant(item);
+
+            const displayColorRaw = (activeVar && activeVar.color) ? activeVar.color : item.color;
+            const displayColor = translateColorName(displayColorRaw);
+            const displayUvReactive = activeVar ? Boolean(activeVar.uvReactive) : Boolean(item.uvReactive);
+            const displayUvNote = (activeVar && activeVar.uvNote) ? activeVar.uvNote : item.uvNote;
+            const displayDimensions = (activeVar && activeVar.dimensions) ? activeVar.dimensions : item.dimensions;
+            const displayHeight = (activeVar && typeof activeVar.height_cm === 'number') ? `${activeVar.height_cm} cm` : (typeof item.height_cm === 'number' ? `${item.height_cm} cm` : '');
+
+            const daySrc = (activeVar && activeVar.image) ? activeVar.image.trim() : getItemImage(item);
+            const uvSrc = (activeVar && activeVar.uvImage) ? activeVar.uvImage.trim() : getItemUvImage(item);
+            const bottomSrc = (activeVar && activeVar.bottomImage) ? activeVar.bottomImage.trim() : getItemBottomImage(item);
+
+            const activeSrc = (state.detailPhotoMode === 'uv' && displayUvReactive)
+                ? (uvSrc || FALLBACK_UV_SVG)
+                : ((state.detailPhotoMode === 'bottom' && bottomSrc) ? bottomSrc : daySrc);
+
+            const modeButtons = [];
+            if (displayUvReactive || bottomSrc) {
+                modeButtons.push(`<button type="button" onclick="setDetailPhotoMode('day')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${state.detailPhotoMode === 'day' ? 'bg-gold text-forest' : 'bg-forest-light text-cream/80 hover:text-cream border border-forest-hover'}">${t('photoDay')}</button>`);
+                if (displayUvReactive) {
+                    modeButtons.push(`<button type="button" onclick="setDetailPhotoMode('uv')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${state.detailPhotoMode === 'uv' ? 'bg-uv text-forest' : 'bg-forest-light text-uv border border-uv/40 hover:bg-forest-hover'}">${t('photoUv')}</button>`);
+                }
+                if (bottomSrc) {
+                    modeButtons.push(`<button type="button" onclick="setDetailPhotoMode('bottom')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${state.detailPhotoMode === 'bottom' ? 'bg-gold text-forest' : 'bg-forest-light text-cream/80 hover:text-cream border border-forest-hover'}">${t('photoBottom')}</button>`);
+                }
+            }
+
+            let variantsHtml = '';
+            if (hasVariants(item)) {
+                const uvCount = item.variants.filter(v => v.uvReactive).length;
+                const filteredVars = item.variants
+                    .map((v, idx) => ({ v, idx }))
+                    .filter(({ v }) => !state.detailVariantUvOnly || v.uvReactive);
+
+                const filterPills = uvCount > 0 ? `
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="state.detailVariantUvOnly = false; render();" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${!state.detailVariantUvOnly ? 'bg-gold text-forest' : 'bg-forest text-cream/75 border border-forest-hover hover:border-gold/50'}">${t('filterVariantsAll')} (${item.variants.length})</button>
+                        <button type="button" onclick="state.detailVariantUvOnly = true; render();" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${state.detailVariantUvOnly ? 'bg-uv text-forest' : 'bg-forest text-uv border border-uv/40 hover:bg-forest-hover'}">${t('filterVariantsUv')} (${uvCount})</button>
+                    </div>` : '';
+
+                const thumbs = filteredVars.map(({ v, idx }) => {
+                    const isSelected = idx === state.selectedVariantIndex;
+                    const thumbSrc = (v.image || '').trim() || FALLBACK_VASE_SVG;
+                    const label = translateColorName(v.color || `#${idx + 1}`);
+                    return `
+                        <button type="button" onclick="selectVariant(${idx})" class="group text-left rounded-2xl overflow-hidden bg-forest border-2 transition ${isSelected ? 'border-gold ring-2 ring-gold/40' : 'border-forest-hover hover:border-gold/50'}">
+                            <div class="aspect-square bg-forest overflow-hidden relative flex items-center justify-center">
+                                <img src="${escapeHtml(thumbSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(label)}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition">
+                                ${v.uvReactive ? `<span class="absolute top-1 right-1 bg-uv text-forest text-[9px] font-bold px-1.5 py-0.5 rounded-full">UV</span>` : ''}
+                            </div>
+                            <div class="px-2 py-1.5 bg-forest-light/80">
+                                <p class="text-[11px] font-semibold truncate ${isSelected ? 'text-gold' : 'text-cream'}">${escapeHtml(label)}</p>
+                                ${typeof v.height_cm === 'number' ? `<p class="text-[10px] text-cream/60">${v.height_cm} cm</p>` : ''}
+                            </div>
+                        </button>`;
+                }).join('');
+
+                variantsHtml = `
+                    <div class="mt-5 bg-forest-light/50 border border-forest-hover rounded-3xl p-4 sm:p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-xs uppercase tracking-widest text-gold font-semibold">${t('variantsTitle')} (${item.variants.length})</p>
+                            ${filterPills}
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
+                            ${thumbs}
+                        </div>
+                    </div>`;
+            }
+
+            return `
+                <section class="fade-in py-4 pb-20">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="text-gold hover:text-gold-hover font-medium text-sm">&lt; ${t('backList')}</button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="copyItemLink('${escapeHtml(item.id)}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-medium px-4 py-2 rounded-full transition">${t('shareLinkBtn')}</button>
+                            ${isAdmin ? `<button onclick="openEditModal('${escapeHtml(item.id)}')" class="bg-forest-light text-cream border border-forest-hover text-xs px-4 py-2 rounded-full">${t('editItem')}</button><button onclick="confirmDeleteItem('${escapeHtml(item.id)}')" class="bg-red-900/60 text-red-100 text-xs px-4 py-2 rounded-full">${t('deleteItem')}</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                        <div class="lg:col-span-5 space-y-5">
+                            <p class="text-gold font-semibold text-sm">${escapeHtml(item.glassworks)}</p>
+                            <h2 class="font-display text-3xl sm:text-4xl text-gold">${escapeHtml(item.author)}</h2>
+                            <p class="text-sm text-cream/90">${t('pattern')}: <strong>${escapeHtml(item.pattern || '—')}</strong> • ${t('year')}: <strong>${escapeHtml(item.year || '—')}</strong></p>
+                            ${(displayColor || displayHeight) ? `<p class="text-sm text-cream/85">${displayColor ? `${t('color')}: <strong>${escapeHtml(displayColor)}</strong>` : ''}${displayColor && displayHeight ? ' • ' : ''}${displayHeight ? `${t('height')}: <strong>${escapeHtml(displayHeight)}</strong>` : ''}</p>` : ''}
+                            ${displayDimensions ? `<p class="text-sm text-cream/85">${escapeHtml(formatDimensions(displayDimensions))}</p>` : ''}
+                            ${displayUvReactive && displayUvNote ? `<p class="text-xs text-uv bg-forest-light border border-uv/30 rounded-xl px-3 py-2 inline-block"><strong>${t('uvReactionLabel')}:</strong> ${escapeHtml(displayUvNote)}</p>` : ''}
+                            ${tr(item.note) ? `<p class="text-sm text-cream/80 leading-relaxed">${escapeHtml(tr(item.note))}</p>` : ''}
+                            ${linkedPages.length ? `<div class="pt-3 border-t border-forest-light space-y-2"><p class="text-xs uppercase tracking-widest text-gold">${t('viewInReferencePage')}</p>${linkedPages.map(({ catalog, page }) => `<button onclick="navigate('refPage', { selectedRefCatalogId: '${escapeHtml(catalog.id)}', selectedRefPageId: '${escapeHtml(page.id)}' })" class="block bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-semibold px-3.5 py-2 rounded-full transition">${escapeHtml(catalog.title)}${page.pageNumber ? ' – ' + escapeHtml(page.pageNumber) : ''}</button>`).join('')}</div>` : ''}
+                        </div>
+                        <div class="lg:col-span-7">
+                            <div onclick="openLightbox('${escapeHtml(activeSrc)}', '${escapeHtml(item.author)}${displayColor ? ' – ' + escapeHtml(displayColor) : ''}')" class="cursor-zoom-in bg-forest-light/40 border border-forest-hover rounded-3xl p-6 flex items-center justify-center min-h-[380px]">
+                                <img src="${escapeHtml(activeSrc)}" onerror="this.onerror=null;this.src='${state.detailPhotoMode === 'uv' ? FALLBACK_UV_SVG : FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" class="max-h-[460px] w-auto object-contain rounded-2xl">
+                            </div>
+                            ${modeButtons.length ? `<div class="flex flex-wrap items-center justify-center gap-2 mt-4">${modeButtons.join('')}</div>` : ''}
+                            ${variantsHtml}
+                        </div>
+                    </div>
+                </section>`;
         }
 
         function renderCompare() {
@@ -1304,7 +1591,84 @@
         function populateCategorySelect(sel) { const s = document.getElementById('newCategory'); if (s) s.innerHTML = (appData.categories || []).map(c => `<option value="${escapeHtml(c.id)}" ${c.id === sel ? 'selected' : ''}>${escapeHtml(tr(c.name))}</option>`).join(''); }
         function populateGlassworksDatalist() { const dl = document.getElementById('glassworksDatalist'); if (dl) dl.innerHTML = Array.from(new Set([...(appData.glassworks || []), ...(appData.items || []).map(i => i.glassworks).filter(Boolean)])).map(g => `<option value="${escapeHtml(g)}">`).join(''); }
 
-        function openAddModal() { if (!isAdmin) return; document.getElementById('addForm').reset(); document.getElementById('editItemId').value = ''; document.getElementById('addModalTitle').textContent = t('addItem'); document.getElementById('newIsNew').checked = true; populateCategorySelect('autori'); populateGlassworksDatalist(); document.getElementById('addModal').classList.remove('hidden'); }
+        // ADMIN VARIANT REPEATER
+        function addVariantRow(data = {}) {
+            const box = document.getElementById('variantsContainer');
+            if (!box) return;
+            const row = document.createElement('div');
+            row.className = 'variant-row bg-forest border border-forest-hover rounded-xl p-3 space-y-2';
+            row.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                    <input type="text" class="var-color sm:col-span-4 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-2 border border-forest-hover focus:outline-none focus:border-gold" placeholder="Farba (napr. ružová zelená)" value="${escapeHtml(data.color || '')}">
+                    <input type="number" step="0.5" class="var-height sm:col-span-2 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-2 border border-forest-hover focus:outline-none focus:border-gold" placeholder="Výška cm" value="${data.height_cm ?? ''}">
+                    <input type="text" class="var-image sm:col-span-4 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-2 border border-forest-hover focus:outline-none focus:border-gold" placeholder="fotky/vaza-zelena.webp" value="${escapeHtml(data.image || '')}">
+                    <div class="sm:col-span-2 flex items-center justify-end gap-1.5">
+                        <button type="button" onclick="duplicateVariantRow(this)" class="text-[11px] text-gold hover:text-gold-hover bg-forest-light border border-gold/40 px-2 py-1 rounded-lg" title="Duplikovať">Kópia</button>
+                        <button type="button" onclick="this.closest('.variant-row').remove()" class="text-xs text-red-300 hover:text-red-200 px-1.5 py-1" title="Odstrániť">×</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                    <label class="sm:col-span-2 inline-flex items-center gap-1.5 text-[11px] text-cream cursor-pointer">
+                        <input type="checkbox" class="var-uv accent-gold w-3.5 h-3.5 rounded" ${data.uvReactive ? 'checked' : ''}>
+                        <span>UV</span>
+                    </label>
+                    <input type="text" class="var-uv-image sm:col-span-5 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-1.5 border border-forest-hover focus:outline-none focus:border-gold" placeholder="UV fotka (voliteľné)" value="${escapeHtml(data.uvImage || '')}">
+                    <input type="text" class="var-uv-note sm:col-span-5 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-1.5 border border-forest-hover focus:outline-none focus:border-gold" placeholder="Typ UV reakcie (voliteľné)" value="${escapeHtml(data.uvNote || '')}">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" class="var-bottom-image bg-forest-light text-cream text-xs rounded-lg px-2.5 py-1.5 border border-forest-hover focus:outline-none focus:border-gold" placeholder="Fotka dna (voliteľné)" value="${escapeHtml(data.bottomImage || '')}">
+                    <input type="text" class="var-dimensions bg-forest-light text-cream text-xs rounded-lg px-2.5 py-1.5 border border-forest-hover focus:outline-none focus:border-gold" placeholder="Rozmery (ak sú iné než hlavné)" value="${escapeHtml(data.dimensions || '')}">
+                </div>
+            `;
+            box.appendChild(row);
+        }
+
+        function duplicateVariantRow(btn) {
+            const row = btn.closest('.variant-row');
+            if (!row) return;
+            addVariantRow({
+                color: row.querySelector('.var-color').value,
+                height_cm: row.querySelector('.var-height').value !== '' ? Number(row.querySelector('.var-height').value) : null,
+                image: row.querySelector('.var-image').value,
+                uvReactive: row.querySelector('.var-uv').checked,
+                uvImage: row.querySelector('.var-uv-image').value,
+                uvNote: row.querySelector('.var-uv-note').value,
+                bottomImage: row.querySelector('.var-bottom-image').value,
+                dimensions: row.querySelector('.var-dimensions').value
+            });
+        }
+
+        function collectVariantsFromForm() {
+            const rows = Array.from(document.querySelectorAll('#variantsContainer .variant-row'));
+            return rows.map((row, idx) => {
+                const hRaw = row.querySelector('.var-height').value.trim();
+                const color = row.querySelector('.var-color').value.trim();
+                const image = row.querySelector('.var-image').value.trim();
+                return {
+                    id: normalizeText(`${color}-${idx + 1}`).replace(/[^a-z0-9]+/g, '-') || `var-${idx + 1}`,
+                    color,
+                    height_cm: hRaw !== '' ? Number(hRaw) : null,
+                    image,
+                    uvReactive: row.querySelector('.var-uv').checked,
+                    uvImage: row.querySelector('.var-uv-image').value.trim(),
+                    uvNote: row.querySelector('.var-uv-note').value.trim(),
+                    bottomImage: row.querySelector('.var-bottom-image').value.trim(),
+                    dimensions: row.querySelector('.var-dimensions').value.trim()
+                };
+            }).filter(v => v.color || v.image);
+        }
+
+        function openAddModal() {
+            if (!isAdmin) return;
+            document.getElementById('addForm').reset();
+            document.getElementById('editItemId').value = '';
+            document.getElementById('addModalTitle').textContent = t('addItem');
+            document.getElementById('newIsNew').checked = true;
+            document.getElementById('variantsContainer').innerHTML = '';
+            populateCategorySelect('autori');
+            populateGlassworksDatalist();
+            document.getElementById('addModal').classList.remove('hidden');
+        }
         function openEditModal(id) {
             if (!isAdmin) return; const item = (appData.items || []).find(i => i.id === id); if (!item) return;
             document.getElementById('editItemId').value = item.id; document.getElementById('addModalTitle').textContent = t('editItem');
@@ -1316,6 +1680,9 @@
             document.getElementById('newNoteEn').value = item.note?.en || ''; document.getElementById('newNoteCs').value = item.note?.cs || ''; document.getElementById('newSource').value = item.sourceUrl || '';
             document.getElementById('newRefLabel').value = item.referenceLabel || ''; document.getElementById('newRefUrl').value = item.referenceUrl || '';
             document.getElementById('newImageUrl').value = item.image || ''; document.getElementById('newUvImageUrl').value = item.uvImage || ''; document.getElementById('newBottomImageUrl').value = item.bottomImage || '';
+            const vc = document.getElementById('variantsContainer');
+            vc.innerHTML = '';
+            if (Array.isArray(item.variants)) item.variants.forEach(v => addVariantRow(v));
             document.getElementById('addModal').classList.remove('hidden');
         }
         function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
@@ -1323,6 +1690,11 @@
         function handleSaveItem(e) {
             e.preventDefault(); if (!isAdmin) return;
             const editId = document.getElementById('editItemId').value;
+            const variants = collectVariantsFromForm();
+            let image = document.getElementById('newImageUrl').value.trim();
+            if (!image && variants.length && variants[0].image) image = variants[0].image;
+            const uvReactive = document.getElementById('newUvReactive').checked || variants.some(v => v.uvReactive);
+
             const payload = {
                 glassworks: document.getElementById('newGlassworks').value.trim(),
                 author: document.getElementById('newAuthor').value.trim(),
@@ -1331,7 +1703,7 @@
                 height_cm: document.getElementById('newHeightCm').value.trim() !== '' ? Number(document.getElementById('newHeightCm').value.trim()) : null,
                 shape: document.getElementById('newShape').value.trim(),
                 color: document.getElementById('newColor').value.trim(),
-                uvReactive: document.getElementById('newUvReactive').checked,
+                uvReactive,
                 isNew: document.getElementById('newIsNew').checked,
                 uvNote: document.getElementById('newUvNote').value.trim(),
                 category: document.getElementById('newCategory').value || 'autori',
@@ -1340,9 +1712,10 @@
                 sourceUrl: document.getElementById('newSource').value.trim(),
                 referenceLabel: document.getElementById('newRefLabel').value.trim(),
                 referenceUrl: document.getElementById('newRefUrl').value.trim(),
-                image: document.getElementById('newImageUrl').value.trim(),
+                image,
                 uvImage: document.getElementById('newUvImageUrl').value.trim(),
-                bottomImage: document.getElementById('newBottomImageUrl').value.trim()
+                bottomImage: document.getElementById('newBottomImageUrl').value.trim(),
+                variants
             };
             if (editId) {
                 const idx = appData.items.findIndex(i => i.id === editId);
