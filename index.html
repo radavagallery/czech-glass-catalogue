@@ -253,7 +253,8 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label id="lblGlassworks" class="block text-gold font-medium mb-1">Skláreň *</label>
-                        <input type="text" id="newGlassworks" required placeholder="napr. Škrdlovice" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                        <input type="text" id="newGlassworks" list="glassworksDatalist" required placeholder="napr. Škrdlovice" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                        <datalist id="glassworksDatalist"></datalist>
                     </div>
                     <div>
                         <label id="lblAuthor" class="block text-gold font-medium mb-1">Autor *</label>
@@ -338,6 +339,20 @@
                     <input type="url" id="newSource" placeholder="https://..." class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                 </div>
 
+                <div class="bg-forest-light/60 border border-forest-hover rounded-2xl p-3.5 space-y-3">
+                    <p class="text-xs text-gold font-semibold">Referencia na spodok detailu (voliteľné)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-gold/90 font-medium mb-1 text-xs">Text odkazu</label>
+                            <input type="text" id="newRefLabel" placeholder="napr. Pozrieť podobný kus / článok" class="w-full bg-forest text-cream rounded-xl px-3 py-2 border border-forest-hover focus:outline-none focus:border-gold text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-gold/90 font-medium mb-1 text-xs">URL referencie</label>
+                            <input type="url" id="newRefUrl" placeholder="https://..." class="w-full bg-forest text-cream rounded-xl px-3 py-2 border border-forest-hover focus:outline-none focus:border-gold text-xs">
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Fotky: Hlavná, UV, Dno / detail -->
                 <div class="space-y-3 border-t border-forest-light pt-3">
                     <div>
@@ -390,6 +405,31 @@
                 </div>
                 <div class="pt-3 flex items-center justify-end gap-3">
                     <button type="button" onclick="closeCategoryModal()" class="px-5 py-2 rounded-full text-cream/80 hover:text-cream transition">Zrušiť</button>
+                    <button type="submit" class="bg-gold hover:bg-gold-hover text-forest font-semibold px-6 py-2 rounded-full transition">Pridať</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODÁLNE OKNO: PRIDAŤ SKLÁREŇ (ADMIN) -->
+    <div id="glassworksModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-forest border border-gold/40 rounded-3xl w-full max-w-md shadow-2xl p-6 sm:p-8 fade-in">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="font-display text-2xl text-cream tracking-wide">Pridať skláreň</h2>
+                <button onclick="closeGlassworksModal()" class="text-cream/60 hover:text-gold p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddGlassworks(event)" class="space-y-4 text-sm">
+                <div>
+                    <label class="block text-gold font-medium mb-1">Názov sklárne *</label>
+                    <input type="text" id="newGwName" required placeholder="napr. Rosice, Harrachov, Nový Bor..." class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                </div>
+                <div class="pt-3 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeGlassworksModal()" class="px-5 py-2 rounded-full text-cream/80 hover:text-cream transition">Zrušiť</button>
                     <button type="submit" class="bg-gold hover:bg-gold-hover text-forest font-semibold px-6 py-2 rounded-full transition">Pridať</button>
                 </div>
             </form>
@@ -490,6 +530,8 @@
                 editItem: 'Upraviť kus',
                 deleteItem: 'Odstrániť položku',
                 addCategory: '+ Pridať kategóriu',
+                addGlassworks: '+ Pridať skláreň',
+                referenceLabel: 'Referencia / odkaz na inú stránku',
                 deleteCategory: 'Odstrániť kategóriu',
                 noResults: 'Pre tieto filtre sa nenašiel žiadny model.',
                 showAll: 'Zobraziť všetko',
@@ -581,6 +623,8 @@
                 editItem: 'Edit piece',
                 deleteItem: 'Delete piece',
                 addCategory: '+ Add category',
+                addGlassworks: '+ Add glassworks',
+                referenceLabel: 'Reference / external link',
                 deleteCategory: 'Delete category',
                 noResults: 'No models matched your filters.',
                 showAll: 'Show all',
@@ -672,6 +716,8 @@
                 editItem: 'Upravit kus',
                 deleteItem: 'Odstranit položku',
                 addCategory: '+ Přidat kategorii',
+                addGlassworks: '+ Přidat sklárnu',
+                referenceLabel: 'Reference / odkaz na jinou stránku',
                 deleteCategory: 'Odstranit kategorii',
                 noResults: 'Pro tyto filtry se nenašel žádný model.',
                 showAll: 'Zobrazit vše',
@@ -795,6 +841,7 @@
            3. PREDVOLENÉ DÁTA (S PODPOROU UV A DNA/DETAILU)
            ========================================================= */
         const defaultData = {
+            glassworks: ['Škrdlovice', 'Chřibská', 'Mstišov', 'Exbor', 'Egermann', 'Železný Brod', 'Moser'],
             categories: [
                 {
                     id: 'sklarne',
@@ -909,11 +956,13 @@
         function sanitizeData(raw) {
             const safe = { categories: [], items: [] };
             if (raw && Array.isArray(raw.categories)) {
-                safe.categories = raw.categories.filter(c => {
-                    if (!c || !c.id) return false;
-                    const n = normalizeText(typeof c.name === 'string' ? c.name : (c.name?.sk || ''));
-                    return c.id !== 'hutne-sklo' && n !== 'hutne sklo';
-                });
+                safe.categories = raw.categories.filter(c => c && c.id);
+            }
+            const defaultGw = ['Škrdlovice', 'Chřibská', 'Mstišov', 'Exbor', 'Egermann', 'Železný Brod', 'Moser'];
+            if (raw && Array.isArray(raw.glassworks)) {
+                safe.glassworks = Array.from(new Set([...raw.glassworks.map(g => (g || '').trim()).filter(Boolean)]));
+            } else {
+                safe.glassworks = [...defaultGw];
             }
             if (!safe.categories.some(c => c.id === 'sklarne')) {
                 safe.categories.unshift(defaultData.categories[0]);
@@ -940,6 +989,8 @@
                         dimensions: item.dimensions || '',
                         note: item.note || item.description || { sk: '', en: '', cs: '' },
                         sourceUrl: item.sourceUrl || item.source || '',
+                        referenceUrl: item.referenceUrl || '',
+                        referenceLabel: item.referenceLabel || '',
                         image: img,
                         uvImage: item.uvImage || '',
                         bottomImage: item.bottomImage || ''
@@ -1378,9 +1429,9 @@
         }
 
         function renderGlassworks() {
-            const preset = ['Škrdlovice', 'Chřibská', 'Mstišov', 'Exbor', 'Egermann', 'Železný Brod', 'Moser'];
+            const baseList = Array.isArray(appData.glassworks) ? appData.glassworks : ['Škrdlovice', 'Chřibská', 'Mstišov', 'Exbor', 'Egermann', 'Železný Brod', 'Moser'];
             const fromData = (appData.items || []).map(i => i.glassworks).filter(Boolean);
-            const list = Array.from(new Set([...preset, ...fromData]));
+            const list = Array.from(new Set([...baseList, ...fromData]));
 
             const buttons = list.map(gw => {
                 const count = (appData.items || []).filter(i => i.glassworks === gw).length;
@@ -1393,12 +1444,21 @@
                 `;
             }).join('');
 
+            const addGwBtn = isAdmin
+                ? `<button onclick="openGlassworksModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">${t('addGlassworks')}</button>`
+                : '';
+
             return `
                 <section class="fade-in py-6">
-                    <button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm inline-flex items-center gap-1 mb-4">
-                        &lt; ${t('backCategories')}
-                    </button>
-                    <h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide mb-8">${t('glassworks')}</h2>
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                        <div>
+                            <button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm inline-flex items-center gap-1 mb-3">
+                                &lt; ${t('backCategories')}
+                            </button>
+                            <h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide">${t('glassworks')}</h2>
+                        </div>
+                        ${addGwBtn}
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">
                         ${buttons}
                     </div>
@@ -1537,37 +1597,37 @@
                 const thumb = getCardActiveImage(item);
                 const isSelected = state.compareIds.includes(item.id);
                 return `
-                    <div class="bg-forest-light border ${isSelected ? 'border-gold' : (isUvOn ? 'border-emerald-400/70' : 'border-forest-hover')} rounded-3xl overflow-hidden shadow-lg flex flex-col transition hover:-translate-y-1">
-                        <div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer aspect-[4/4.2] bg-forest overflow-hidden relative flex items-center justify-center">
+                    <div class="bg-forest-light border ${isSelected ? 'border-gold' : (isUvOn ? 'border-emerald-400/70' : 'border-forest-hover')} rounded-2xl overflow-hidden shadow-lg flex flex-col transition hover:-translate-y-0.5">
+                        <div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer aspect-square bg-forest overflow-hidden relative flex items-center justify-center">
                             <img src="${escapeHtml(thumb)}" onerror="this.onerror=null;this.src='${isUvOn ? FALLBACK_UV_SVG : FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)} - ${escapeHtml(item.pattern)}" loading="lazy" class="w-full h-full object-contain hover:scale-105 transition duration-300">
-                            <div class="absolute top-3 left-3 flex flex-col gap-1.5 items-start">
-                                ${item.isNew ? `<span class="bg-gold text-forest text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow">${t('badgeNew')}</span>` : ''}
-                                ${item.uvReactive ? `<span class="bg-emerald-950/90 text-emerald-300 border border-emerald-400/60 text-[10px] font-bold px-2 py-0.5 rounded-full shadow">UV</span>` : ''}
+                            <div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+                                ${item.isNew ? `<span class="bg-gold text-forest text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow">${t('badgeNew')}</span>` : ''}
+                                ${item.uvReactive ? `<span class="bg-emerald-950/90 text-emerald-300 border border-emerald-400/60 text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow">UV</span>` : ''}
                             </div>
-                            ${item.height_cm ? `<span class="absolute top-3 right-3 bg-forest/85 text-gold text-[11px] font-semibold px-2.5 py-1 rounded-full border border-gold/30">${escapeHtml(item.height_cm)} cm</span>` : ''}
+                            ${item.height_cm ? `<span class="absolute top-2 right-2 bg-forest/85 text-gold text-[10px] font-semibold px-2 py-0.5 rounded-full border border-gold/30">${escapeHtml(item.height_cm)} cm</span>` : ''}
                         </div>
 
                         ${item.uvReactive ? `
-                        <div class="px-4 py-2 bg-forest/80 border-t border-b border-forest-hover flex items-center justify-between gap-2 text-[11px]">
+                        <div class="px-3 py-1.5 bg-forest/80 border-t border-b border-forest-hover flex items-center justify-between gap-1 text-[10px]">
                             <span class="font-semibold ${isUvOn ? 'text-emerald-300' : 'text-cream/70'}">${isUvOn ? t('photoUv') : t('photoDay')}</span>
-                            <button type="button" onclick="event.stopPropagation(); toggleCardUv('${escapeHtml(item.id)}')" class="relative inline-flex h-5 w-10 items-center rounded-full border uv-toggle-track ${isUvOn ? 'bg-emerald-500/40 border-emerald-400' : 'bg-forest-light border-cream/30'}" aria-label="UV prepínač">
-                                <span class="inline-block h-3.5 w-3.5 rounded-full uv-toggle-thumb ${isUvOn ? 'translate-x-5 bg-emerald-300' : 'translate-x-0.5 bg-cream'}"></span>
+                            <button type="button" onclick="event.stopPropagation(); toggleCardUv('${escapeHtml(item.id)}')" class="relative inline-flex h-4 w-8 items-center rounded-full border uv-toggle-track ${isUvOn ? 'bg-emerald-500/40 border-emerald-400' : 'bg-forest-light border-cream/30'}" aria-label="UV prepínač">
+                                <span class="inline-block h-3 w-3 rounded-full uv-toggle-thumb ${isUvOn ? 'translate-x-4 bg-emerald-300' : 'translate-x-0.5 bg-cream'}"></span>
                             </button>
                         </div>` : ''}
 
-                        <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                            <div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer">
-                                <p class="text-xs text-cream/60 mb-1">${escapeHtml(item.glassworks)}${item.year ? ' • ' + escapeHtml(item.year) : ''}</p>
-                                <h3 class="font-display text-2xl text-gold tracking-wide leading-tight">${escapeHtml(item.author)}</h3>
-                                <p class="text-sm text-cream/85 mt-1">${t('pattern')}: ${escapeHtml(item.pattern)}</p>
+                        <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                            <div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer min-w-0">
+                                <p class="text-[10px] text-cream/60 truncate mb-0.5">${escapeHtml(item.glassworks)}${item.year ? ' • ' + escapeHtml(item.year) : ''}</p>
+                                <h3 class="font-display text-lg text-gold tracking-wide leading-tight truncate">${escapeHtml(item.author)}</h3>
+                                <p class="text-xs text-cream/85 mt-0.5 truncate">${t('pattern')}: ${escapeHtml(item.pattern)}</p>
                             </div>
                             <div class="flex items-center justify-between gap-2 pt-2 border-t border-forest/60">
-                                <label class="inline-flex items-center gap-2 text-xs text-cream/80 cursor-pointer select-none">
-                                    <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleCompare('${escapeHtml(item.id)}')" class="accent-gold w-4 h-4 rounded">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] text-cream/80 cursor-pointer select-none">
+                                    <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleCompare('${escapeHtml(item.id)}')" class="accent-gold w-3.5 h-3.5 rounded">
                                     <span>${t('compare')}</span>
                                 </label>
-                                <button onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="text-xs font-semibold text-gold hover:underline">
-                                    ${t('openDetail')} &gt;
+                                <button onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="text-[11px] font-semibold text-gold hover:underline">
+                                    ${t('detail')} &gt;
                                 </button>
                             </div>
                         </div>
@@ -1592,7 +1652,7 @@
                     </div>
                     ${filterBar}
                     ${items.length > 0
-                        ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">${cards}</div>`
+                        ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">${cards}</div>`
                         : `<div class="bg-forest-light/50 border border-forest-hover rounded-3xl p-10 text-center">
                                <p class="text-cream/80 mb-4">${t('noResults')}</p>
                                <button onclick="resetAllFilters()" class="bg-gold text-forest font-semibold text-sm px-5 py-2 rounded-full">${t('showAll')}</button>
@@ -1752,6 +1812,20 @@
                             </div>
                         </div>
                     </div>
+
+                    ${(item.referenceUrl || item.referenceLabel) ? `
+                    <div class="mt-10 pt-6 border-t border-forest-light flex flex-wrap items-center justify-between gap-3 bg-forest-light/40 border border-forest-hover rounded-2xl p-4 sm:p-5">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-widest text-cream/50 mb-1">${t('referenceLabel')}</p>
+                            ${item.referenceUrl
+                                ? `<a href="${escapeHtml(item.referenceUrl)}" target="_blank" rel="noopener" class="text-gold hover:text-gold-hover font-semibold text-sm inline-flex items-center gap-1.5 break-all">
+                                        <span>${escapeHtml(item.referenceLabel || item.referenceUrl)}</span>
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                   </a>`
+                                : `<p class="text-cream text-sm font-medium">${escapeHtml(item.referenceLabel)}</p>`
+                            }
+                        </div>
+                    </div>` : ''}
                 </section>
             `;
         }
@@ -2005,6 +2079,13 @@ Poznámka: ${msg}`;
             ).join('');
         }
 
+        function populateGlassworksDatalist() {
+            const dl = document.getElementById('glassworksDatalist');
+            if (!dl) return;
+            const list = Array.from(new Set([...(appData.glassworks || []), ...(appData.items || []).map(i => i.glassworks).filter(Boolean)]));
+            dl.innerHTML = list.map(g => `<option value="${escapeHtml(g)}">`).join('');
+        }
+
         function openAddModal() {
             if (!isAdmin) return;
             document.getElementById('addForm').reset();
@@ -2012,6 +2093,7 @@ Poznámka: ${msg}`;
             document.getElementById('addModalTitle').textContent = t('addItem');
             document.getElementById('newIsNew').checked = true;
             populateCategorySelect('autori');
+            populateGlassworksDatalist();
             document.getElementById('addModal').classList.remove('hidden');
         }
 
@@ -2032,11 +2114,14 @@ Poznámka: ${msg}`;
             document.getElementById('newIsNew').checked = Boolean(item.isNew);
             document.getElementById('newUvNote').value = item.uvNote || '';
             populateCategorySelect(item.category || 'autori');
+            populateGlassworksDatalist();
             document.getElementById('newDimensions').value = item.dimensions || '';
             document.getElementById('newNoteSk').value = typeof item.note === 'string' ? item.note : (item.note?.sk || '');
             document.getElementById('newNoteEn').value = item.note?.en || '';
             document.getElementById('newNoteCs').value = item.note?.cs || '';
             document.getElementById('newSource').value = item.sourceUrl || '';
+            document.getElementById('newRefLabel').value = item.referenceLabel || '';
+            document.getElementById('newRefUrl').value = item.referenceUrl || '';
             document.getElementById('newImageUrl').value = item.image || '';
             document.getElementById('newUvImageUrl').value = item.uvImage || '';
             document.getElementById('newBottomImageUrl').value = item.bottomImage || '';
@@ -2069,6 +2154,8 @@ Poznámka: ${msg}`;
             const noteEn = document.getElementById('newNoteEn').value.trim();
             const noteCs = document.getElementById('newNoteCs').value.trim();
             const sourceUrl = document.getElementById('newSource').value.trim();
+            const referenceLabel = document.getElementById('newRefLabel').value.trim();
+            const referenceUrl = document.getElementById('newRefUrl').value.trim();
             const image = document.getElementById('newImageUrl').value.trim();
             const uvImage = document.getElementById('newUvImageUrl').value.trim();
             const bottomImage = document.getElementById('newBottomImageUrl').value.trim();
@@ -2080,7 +2167,7 @@ Poznámka: ${msg}`;
                 if (idx !== -1) {
                     appData.items[idx] = {
                         ...appData.items[idx],
-                        glassworks: gw, author, pattern, year, height_cm, shape, color, uvReactive, isNew, uvNote, category, dimensions, note: noteObj, sourceUrl, image, uvImage, bottomImage
+                        glassworks: gw, author, pattern, year, height_cm, shape, color, uvReactive, isNew, uvNote, category, dimensions, note: noteObj, sourceUrl, referenceLabel, referenceUrl, image, uvImage, bottomImage
                     };
                     saveLocalData();
                     closeAddModal();
@@ -2109,6 +2196,8 @@ Poznámka: ${msg}`;
                 dimensions,
                 note: noteObj,
                 sourceUrl,
+                referenceLabel,
+                referenceUrl,
                 image,
                 uvImage,
                 bottomImage
@@ -2166,6 +2255,30 @@ Poznámka: ${msg}`;
                 showToast('Kategória bola odstránená.');
                 render();
             });
+        }
+
+        /* Sklárne */
+        function openGlassworksModal() {
+            if (!isAdmin) return;
+            document.getElementById('newGwName').value = '';
+            document.getElementById('glassworksModal').classList.remove('hidden');
+        }
+        function closeGlassworksModal() {
+            document.getElementById('glassworksModal').classList.add('hidden');
+        }
+        function handleAddGlassworks(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            const name = document.getElementById('newGwName').value.trim();
+            if (!name) return;
+            if (!Array.isArray(appData.glassworks)) appData.glassworks = [];
+            if (!appData.glassworks.includes(name)) {
+                appData.glassworks.push(name);
+            }
+            saveLocalData();
+            closeGlassworksModal();
+            showToast(`Skláreň „${name}“ bola pridaná.`);
+            render();
         }
 
         /* Export / Import / Reset */
