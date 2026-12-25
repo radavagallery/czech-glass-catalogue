@@ -4,6 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Glass Atlas – Československé hutné sklo</title>
+    <meta name="description" content="Informačný a porovnávací archív československého autorského a hutného skla. Vyfiltruj podľa sklárne, dekády, výšky či UV reakcie.">
+
+    <!-- Open Graph / zdieľanie na Facebook, WhatsApp a sociálnych sieťach -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Glass Atlas – Československé hutné sklo">
+    <meta property="og:description" content="Porovnávací archív tvarov, rozmerov, vzorov a sklární československého autorského skla. Filtrovanie podľa dekády, výšky a UV reakcie.">
+    <meta property="og:site_name" content="Glass Atlas">
+    <meta property="og:locale" content="sk_SK">
+    <!-- voliteľne doplň absolútnu URL obrázka pre náhľad, napr.: <meta property="og:image" content="https://tvojadomena.sk/fotky/vizner-7629-denne.jpg"> -->
+
+    <!-- Twitter / X card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Glass Atlas – Československé hutné sklo">
+    <meta name="twitter:description" content="Porovnávací archív tvarov, rozmerov, vzorov a sklární československého autorského skla.">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Anton (nadpisy), Inter (texty) -->
@@ -157,7 +172,10 @@
 
     <footer class="border-t border-forest-light py-6 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/60">
-            <p id="footerCopy">© Glass Atlas — Informačný a porovnávací archív československého skla.</p>
+            <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+                <p id="footerCopy">© Glass Atlas — Informačný a porovnávací archív československého skla.</p>
+                <span id="footerStats" class="inline-flex items-center gap-1.5 text-gold/90 bg-forest-light border border-forest-hover px-3 py-1 rounded-full font-medium"></span>
+            </div>
             <div id="adminFooterTools" class="hidden admin-only flex flex-wrap items-center justify-center gap-4">
                 <button onclick="exportDataJson()" class="text-gold hover:underline font-medium" id="footerExportBtn">Exportovať data.json</button>
                 <label class="hover:text-gold transition cursor-pointer">
@@ -288,11 +306,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-gold font-medium mb-1">Note (EN, optional)</label>
-                        <textarea id="newNoteEn" rows="2" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2 border border-forest-hover focus:outline-none focus:border-gold text-xs"></textarea>
+                        <textarea id="newNoteEn" rows="2" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold text-xs"></textarea>
                     </div>
                     <div>
                         <label class="block text-gold font-medium mb-1">Poznámka (CS, voliteľné)</label>
-                        <textarea id="newNoteCs" rows="2" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2 border border-forest-hover focus:outline-none focus:border-gold text-xs"></textarea>
+                        <textarea id="newNoteCs" rows="2" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold text-xs"></textarea>
                     </div>
                 </div>
                 <div>
@@ -520,8 +538,9 @@
                 heroDesc: 'Všeobecný porovnávací archív tvarov, rozmerov, vzorov a sklární. Over si, čo máš doma – vyfiltruj podľa dekády, výšky či UV reakcie a porovnaj si vlastnú fotku priamo na stránke.',
                 browseCatalog: 'Prehliadať katalóg',
                 categories: 'Kategórie',
-                recordsLabel: 'modelov v katalógu',
+                recordsLabel: 'modelov',
                 glassworksCountLabel: 'sklární',
+                uvCountLabel: 'UV reaktívnych',
                 sampleLabel: 'Ukážkový model z katalógu',
                 recentlyAdded: 'Naposledy pridané',
                 badgeNew: 'Nové',
@@ -608,7 +627,7 @@
                 shareLinkBtn: 'Kopírovať odkaz',
                 linkCopied: 'Priamy odkaz na vázu bol skopírovaný!',
                 zoomHint: 'Klikni pre zväčšenie',
-                reportBtn: 'Nahlásiť nepresnosť / Navrhnúť opravu',
+                reportBtn: 'Nahlásiť nepresnosť',
                 reportCopied: 'Text opravy bol skopírovaný do schránky.',
                 photoDay: 'Klasika',
                 photoUv: 'UV svetlo',
@@ -630,8 +649,9 @@
                 heroDesc: 'A public reference archive of shapes, dimensions, pattern numbers, and glassworks. Filter by decade, height, or UV fluorescence and compare your own photo directly on the page.',
                 browseCatalog: 'Browse catalogue',
                 categories: 'Categories',
-                recordsLabel: 'models in catalogue',
+                recordsLabel: 'models',
                 glassworksCountLabel: 'glassworks',
+                uvCountLabel: 'UV reactive',
                 sampleLabel: 'Featured catalogue model',
                 recentlyAdded: 'Recently added',
                 badgeNew: 'New',
@@ -718,7 +738,7 @@
                 shareLinkBtn: 'Copy link',
                 linkCopied: 'Direct link copied to clipboard!',
                 zoomHint: 'Click to zoom',
-                reportBtn: 'Report inaccuracy / Suggest edit',
+                reportBtn: 'Report inaccuracy',
                 reportCopied: 'Correction note copied to clipboard.',
                 photoDay: 'Daylight',
                 photoUv: 'UV light',
@@ -740,8 +760,9 @@
                 heroDesc: 'Všeobecný srovnávací archiv tvarů, rozměrů, vzorů a skláren. Ověř si, co máš doma – vyfiltruj podle dekády, výšky či UV reakce a porovnej si vlastní fotku přímo na stránce.',
                 browseCatalog: 'Procházet katalog',
                 categories: 'Kategorie',
-                recordsLabel: 'modelů v katalogu',
+                recordsLabel: 'modelů',
                 glassworksCountLabel: 'skláren',
+                uvCountLabel: 'UV reaktivních',
                 sampleLabel: 'Ukázkový model z katalogu',
                 recentlyAdded: 'Naposledy přidané',
                 badgeNew: 'Nové',
@@ -828,7 +849,7 @@
                 shareLinkBtn: 'Kopírovat odkaz',
                 linkCopied: 'Přímý odkaz na vázu byl zkopírován!',
                 zoomHint: 'Klikni pro zvětšení',
-                reportBtn: 'Nahlásit nepřesnost / Navrhnout opravu',
+                reportBtn: 'Nahlásit nepřesnost',
                 reportCopied: 'Text opravy byl zkopírovaný do schránky.',
                 photoDay: 'Klasika',
                 photoUv: 'UV světlo',
@@ -848,12 +869,12 @@
 
         function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.sk[key] || key; }
         function tr(field) { if (!field) return ''; if (typeof field === 'string') return field; return field[currentLang] || field.sk || field.en || field.cs || ''; }
-        function normalizeText(str) { return (str || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+        function normalizeText(str) { return (str || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
         function escapeHtml(str) { return (str || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
         function getAuthorSurname(author) { const p = (author || '').trim().split(/\s+/); return normalizeText(p.length ? p[p.length - 1] : ''); }
         function getYearNumber(yearStr) { const m = (yearStr || '').toString().match(/\d{4}/); return m ? parseInt(m[0], 10) : null; }
 
-        // Lokálny slovník pre automatický preklad farieb (vrátane viacslovných kombinácií ako "ružová zelená")
+        // Lokálny slovník pre automatický preklad farieb
         const COLOR_DICT = {
             zelena: { sk: 'zelená', en: 'green', cs: 'zelená' },
             zeleny: { sk: 'zelený', en: 'green', cs: 'zelený' },
@@ -928,19 +949,19 @@
 
             if (currentLang === 'en') {
                 text = text
-                    .replace(/\bvýška\b/gi, 'Height')
-                    .replace(/\bváha\b/gi, 'Weight')
-                    .replace(/\bhmotnosť\b/gi, 'Weight')
-                    .replace(/\bhmotnost\b/gi, 'Weight')
-                    .replace(/\bpriemer\b/gi, 'Diameter')
-                    .replace(/\bprůměr\b/gi, 'Diameter')
-                    .replace(/\bšírka\b/gi, 'Width')
-                    .replace(/\bšířka\b/gi, 'Width')
-                    .replace(/\bdĺžka\b/gi, 'Length')
-                    .replace(/\bdélka\b/gi, 'Length')
-                    .replace(/\bcca\b/gi, 'approx.');
+                    .replace(/výška/gi, 'Height')
+                    .replace(/váha/gi, 'Weight')
+                    .replace(/hmotnosť/gi, 'Weight')
+                    .replace(/hmotnost/gi, 'Weight')
+                    .replace(/priemer/gi, 'Diameter')
+                    .replace(/průměr/gi, 'Diameter')
+                    .replace(/šírka/gi, 'Width')
+                    .replace(/šířka/gi, 'Width')
+                    .replace(/dĺžka/gi, 'Length')
+                    .replace(/délka/gi, 'Length')
+                    .replace(/cca/gi, 'approx.');
 
-                text = text.replace(/(\d+(?:[.,]\d+)?)\s*cm\b/gi, (match, numStr) => {
+                text = text.replace(/(\d+(?:[.,]\d+)?)\s*cm/gi, (match, numStr) => {
                     const cm = parseFloat(numStr.replace(',', '.'));
                     if (isNaN(cm)) return match;
                     const inches = (cm / 2.54).toFixed(1);
@@ -948,13 +969,13 @@
                     return `${cmClean} cm (${inches} in)`;
                 });
 
-                text = text.replace(/(\d+),(\d+)\s*(kg|g)\b/gi, '$1.$2 $3');
+                text = text.replace(/(\d+),(\d+)\s*(kg|g)/gi, '$1.$2 $3');
             } else if (currentLang === 'cs') {
                 text = text
-                    .replace(/\bhmotnosť\b/gi, 'Hmotnost')
-                    .replace(/\bpriemer\b/gi, 'Průměr')
-                    .replace(/\bšírka\b/gi, 'Šířka')
-                    .replace(/\bdĺžka\b/gi, 'Délka');
+                    .replace(/hmotnosť/gi, 'Hmotnost')
+                    .replace(/priemer/gi, 'Průměr')
+                    .replace(/šírka/gi, 'Šířka')
+                    .replace(/dĺžka/gi, 'Délka');
             }
 
             return text;
@@ -1077,6 +1098,17 @@
             return matches;
         }
 
+        function updateFooterStats() {
+            const el = document.getElementById('footerStats');
+            if (!el) return;
+            const items = appData.items || [];
+            const modelCount = items.length;
+            const gwSet = new Set([...(appData.glassworks || []), ...items.map(i => i.glassworks).filter(Boolean)]);
+            const gwCount = gwSet.size;
+            const uvCount = items.filter(i => itemHasAnyUv(i)).length;
+            el.textContent = `${modelCount} ${t('recordsLabel')} • ${gwCount} ${t('glassworksCountLabel')} • ${uvCount} ${t('uvCountLabel')}`;
+        }
+
         function sanitizeData(raw) {
             const safe = { categories: [], items: [], referenceCatalogues: [] };
             if (raw && Array.isArray(raw.categories)) safe.categories = raw.categories.filter(c => c && c.id);
@@ -1165,6 +1197,7 @@
             setText('compareSelectedLabel', t('compareSelected')); setText('compareActionBtn', t('compareSideBySide')); setText('compareCancelBtn', t('cancel'));
             setText('footerCopy', t('footerCopy')); setText('footerExportBtn', t('exportJson')); setText('footerImportBtn', t('importJson')); setText('footerResetBtn', t('resetDemo'));
             setText('globalMyPhotoBtnText', t('globalMyPhoto')); setText('floatingWidgetTitle', t('myPhotoLabel')); setText('floatingChangePhotoText', t('floatingChangePhoto'));
+            updateFooterStats();
         }
 
         function navigate(view, opts = {}) {
@@ -1269,6 +1302,7 @@
             const views = { hero: renderHero, categories: renderCategories, glassworks: renderGlassworks, authors: renderAuthors, references: renderReferences, refCatalog: renderRefCatalog, refPage: renderRefPage, list: renderList, detail: renderDetail, compare: renderCompare };
             app.innerHTML = (views[state.view] || renderHero)();
             if (state.view === 'hero') startHeroCarousel();
+            updateFooterStats();
             updateCompareBar();
         }
 
@@ -1367,6 +1401,11 @@
         }
 
         function renderHero() {
+            const items = appData.items || [];
+            const modelCount = items.length;
+            const gwCount = new Set([...(appData.glassworks || []), ...items.map(i => i.glassworks).filter(Boolean)]).size;
+            const uvCount = items.filter(i => itemHasAnyUv(i)).length;
+
             const featuredList = getHeroFeaturedItems();
             const activeIdx = featuredList.length ? (state.heroSlideIndex % featuredList.length) : 0;
             const featured = featuredList[activeIdx];
@@ -1387,6 +1426,11 @@
                             <div class="flex flex-wrap items-center gap-4 pt-2">
                                 <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="bg-gold hover:bg-gold-hover text-forest font-bold text-sm sm:text-base px-8 py-3.5 rounded-full transition shadow-lg">${t('browseCatalog')}</button>
                                 <button onclick="navigate('categories')" class="bg-forest-light hover:bg-forest-hover text-cream font-semibold text-sm sm:text-base px-8 py-3.5 rounded-full border border-forest-hover transition">${t('categories')}</button>
+                            </div>
+                            <div class="inline-flex flex-wrap items-center gap-3 pt-2 text-xs sm:text-sm text-cream/75">
+                                <span class="bg-forest-light/90 border border-forest-hover rounded-full px-3.5 py-1.5"><strong class="text-gold">${modelCount}</strong> ${t('recordsLabel')}</span>
+                                <span class="bg-forest-light/90 border border-forest-hover rounded-full px-3.5 py-1.5"><strong class="text-gold">${gwCount}</strong> ${t('glassworksCountLabel')}</span>
+                                <span class="bg-forest-light/90 border border-uv/30 rounded-full px-3.5 py-1.5"><strong class="text-uv">${uvCount}</strong> ${t('uvCountLabel')}</span>
                             </div>
                         </div>
                         ${featuredCard}
@@ -1677,6 +1721,7 @@
                         <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="text-gold hover:text-gold-hover font-medium text-sm">&lt; ${t('backList')}</button>
                         <div class="flex flex-wrap items-center gap-2">
                             <button onclick="copyItemLink('${escapeHtml(item.id)}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-medium px-4 py-2 rounded-full transition">${t('shareLinkBtn')}</button>
+                            <button onclick="openReportModal('${escapeHtml(item.id)}')" class="bg-forest-light hover:bg-forest-hover text-cream/85 hover:text-gold border border-forest-hover hover:border-gold/40 text-xs font-medium px-4 py-2 rounded-full transition">${t('reportBtn')}</button>
                             ${isAdmin ? `<button onclick="openEditModal('${escapeHtml(item.id)}')" class="bg-forest-light text-cream border border-forest-hover text-xs px-4 py-2 rounded-full">${t('editItem')}</button><button onclick="confirmDeleteItem('${escapeHtml(item.id)}')" class="bg-red-900/60 text-red-100 text-xs px-4 py-2 rounded-full">${t('deleteItem')}</button>` : ''}
                         </div>
                     </div>
@@ -1716,7 +1761,7 @@
         let currentReportItem = null;
         function openReportModal(id) { currentReportItem = (appData.items || []).find(i => i.id === id) || null; if (!currentReportItem) return; document.getElementById('reportItemLabel').textContent = `${currentReportItem.author} – ${currentReportItem.pattern}`; document.getElementById('reportMessage').value = ''; document.getElementById('reportModal').classList.remove('hidden'); }
         function closeReportModal() { document.getElementById('reportModal').classList.add('hidden'); }
-        function handleReportSubmit(e) { e.preventDefault(); if (!currentReportItem) return; navigator.clipboard?.writeText(`${currentReportItem.author} – ${currentReportItem.pattern}: ${document.getElementById('reportMessage').value.trim()}`).catch(() => {}); closeReportModal(); showToast(t('reportCopied')); }
+        function handleReportSubmit(e) { e.preventDefault(); if (!currentReportItem) return; const type = document.getElementById('reportType').value; const msg = document.getElementById('reportMessage').value.trim(); navigator.clipboard?.writeText(`[${type}] ${currentReportItem.author} – ${currentReportItem.pattern}: ${msg}`).catch(() => {}); closeReportModal(); showToast(t('reportCopied')); }
 
         let floatingWidgetWidth = 240, floatingWidgetMinimized = false;
         function handleUserComparePhoto(ev) { const f = ev.target.files?.[0]; if (!f) return; if (state.userComparePhotoUrl) URL.revokeObjectURL(state.userComparePhotoUrl); state.userComparePhotoUrl = URL.createObjectURL(f); ev.target.value = ''; updateFloatingCompareWidget(); render(); }
