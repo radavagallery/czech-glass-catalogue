@@ -207,6 +207,7 @@
             </div>
             <p id="reportItemLabel" class="text-xs text-gold font-semibold mb-3"></p>
             <form onsubmit="handleReportSubmit(event)" class="space-y-4 text-sm">
+                <input type="checkbox" name="botcheck" id="reportBotcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off">
                 <div>
                     <label class="block text-gold font-medium mb-1">Typ podnetu</label>
                     <select id="reportType" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
@@ -1761,7 +1762,58 @@
         let currentReportItem = null;
         function openReportModal(id) { currentReportItem = (appData.items || []).find(i => i.id === id) || null; if (!currentReportItem) return; document.getElementById('reportItemLabel').textContent = `${currentReportItem.author} – ${currentReportItem.pattern}`; document.getElementById('reportMessage').value = ''; document.getElementById('reportModal').classList.remove('hidden'); }
         function closeReportModal() { document.getElementById('reportModal').classList.add('hidden'); }
-        function handleReportSubmit(e) { e.preventDefault(); if (!currentReportItem) return; const type = document.getElementById('reportType').value; const msg = document.getElementById('reportMessage').value.trim(); navigator.clipboard?.writeText(`[${type}] ${currentReportItem.author} – ${currentReportItem.pattern}: ${msg}`).catch(() => {}); closeReportModal(); showToast(t('reportCopied')); }
+        const WEB3FORMS_ACCESS_KEY = 'b1308346-05ca-4369-9e67-498c8f01ab72';
+        async function handleReportSubmit(e) {
+            e.preventDefault();
+            if (!currentReportItem) return;
+            if (document.getElementById('reportBotcheck')?.checked) return;
+
+            const type = document.getElementById('reportType').value;
+            const msg = document.getElementById('reportMessage').value.trim();
+            const itemUrl = window.location.origin + window.location.pathname + window.location.search + '#' + encodeURIComponent(currentReportItem.id);
+            const plainSummary = `[${type}] ${currentReportItem.author} – ${currentReportItem.pattern} (${currentReportItem.glassworks || ''}): ${msg}\n${itemUrl}`;
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn ? submitBtn.textContent : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Odosielam...';
+            }
+
+            try {
+                const resp = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        access_key: WEB3FORMS_ACCESS_KEY,
+                        subject: `Glass Atlas – nepresnosť: ${currentReportItem.author} (${currentReportItem.pattern})`,
+                        from_name: 'Glass Atlas',
+                        typ_podnetu: type,
+                        autor: currentReportItem.author || '',
+                        vzor: currentReportItem.pattern || '',
+                        sklaren: currentReportItem.glassworks || '',
+                        odkaz: itemUrl,
+                        message: msg
+                    })
+                });
+                const data = await resp.json();
+                if (resp.ok && data.success) {
+                    closeReportModal();
+                    showToast('Nahlásenie bolo odoslané na e-mail.');
+                } else {
+                    throw new Error(data.message || 'Send failed');
+                }
+            } catch (err) {
+                navigator.clipboard?.writeText(plainSummary).catch(() => {});
+                closeReportModal();
+                showToast('Odoslanie zlyhalo – text opravy som skopíroval do schránky.');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalBtnText;
+                }
+            }
+        }
 
         let floatingWidgetWidth = 240, floatingWidgetMinimized = false;
         function handleUserComparePhoto(ev) { const f = ev.target.files?.[0]; if (!f) return; if (state.userComparePhotoUrl) URL.revokeObjectURL(state.userComparePhotoUrl); state.userComparePhotoUrl = URL.createObjectURL(f); ev.target.value = ''; updateFloatingCompareWidget(); render(); }
