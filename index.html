@@ -1342,8 +1342,8 @@
             return `
                 <p class="text-[11px] uppercase tracking-widest text-gold font-semibold mb-2.5">${t('sampleLabel')}</p>
                 <div onclick="navigate('detail', { selectedItemId: '${escapeHtml(featured.id)}' })" class="cursor-pointer group hero-slide-in">
-                    <div class="aspect-[4/3.3] rounded-2xl overflow-hidden bg-forest mb-3 border border-forest-hover flex items-center justify-center relative">
-                        <img src="${escapeHtml(getItemImage(featured))}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(featured.author)}" loading="eager" decoding="sync" fetchpriority="high" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <div class="aspect-[4/4.2] max-h-[420px] mx-auto rounded-2xl overflow-hidden bg-forest mb-3 border border-forest-hover flex items-center justify-center relative">
+                        <img src="${escapeHtml(getItemImage(featured))}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(featured.author)}" loading="eager" decoding="sync" fetchpriority="high" class="w-full h-full object-contain group-hover:scale-105 transition duration-300">
                     </div>
                     <div class="flex items-end justify-between gap-2">
                         <div class="min-w-0">
