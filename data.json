@@ -33,15 +33,17 @@
       "id": "emanuel-beranek-5989",
       "glassworks": "Škrdlovice",
       "author": "Emanuel Beránek",
+      "category": "autori",
       "pattern": "5989",
       "year": "1959",
+      "model_code": "5989",
+      "size_label": "",
       "height_cm": 27,
       "shape": "Váza",
       "color": "Multicolor",
       "uvReactive": true,
-      "isNew": true,
       "uvNote": "Uránové",
-      "category": "autori",
+      "isNew": true,
       "dimensions": "Výška 27cm",
       "note": {
         "sk": "Váza zo škrdlovíc, vyrábaná vo viacerých farebných prevedeniach.",
@@ -49,26 +51,31 @@
         "cs": "Váza ze Škrdlovic, vyráběná ve více barevných provedeních."
       },
       "sourceUrl": "",
-      "referenceLabel": "",
       "referenceUrl": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Beranek%20V%C3%A1za%20uran.jpg",
-      "uvImage": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Beranek%20vaza%20uran%20UV.jpg",
+      "referenceLabel": "",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Beranek%20V%C3%A1za%20uran_konvertovana%20velkost.webp",
+      "uvImage": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Beranek%20vaza%20uran%20UV_konvertovana%20velkost.webp",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": null,
+      "_sortHeight": 27,
+      "groupKey": "emanuel beranek|skrdlovice|5989"
     },
     {
       "id": "jaroslav-beranek-5671",
       "glassworks": "Škrdlovice",
       "author": "Jaroslav Beránek",
+      "category": "autori",
       "pattern": "5671",
       "year": "1956",
+      "model_code": "5671",
+      "size_label": "",
       "height_cm": 9.5,
       "shape": "Misa",
       "color": "Hnedá",
       "uvReactive": true,
-      "isNew": true,
       "uvNote": "Uránové",
-      "category": "autori",
+      "isNew": true,
       "dimensions": "Dĺžka 40cm, širka 20cm",
       "note": {
         "sk": "Vzácna misa z kolekcie \"Andromeda\", najväčšia z kolekcie. Viacero farebných prevedení.",
@@ -76,26 +83,31 @@
         "cs": "Vzácná mísa z kolekce „Andromeda“, největší z kolekce. Více barevných provedení."
       },
       "sourceUrl": "",
-      "referenceLabel": "",
       "referenceUrl": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jaroslav%20Ber%C3%A1nek/Jaroslav%20Ber%C3%A1nek%2040cm%20misa%20andromeda%20uran.jpg",
-      "uvImage": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jaroslav%20Ber%C3%A1nek/Jaroslav%20Ber%C3%A1nek%2040cm%20misa%20andromeda%20ur.jpg",
+      "referenceLabel": "",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jaroslav%20Ber%C3%A1nek/Jaroslav%20Ber%C3%A1nek%2040cm%20misa%20andromeda%20uran_konvertovana%20velkost.webp",
+      "uvImage": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jaroslav%20Ber%C3%A1nek/Jaroslav%20Ber%C3%A1nek%2040cm%20misa%20andromeda%20ur_konvertovana%20velkost.webp",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": null,
+      "_sortHeight": 9.5,
+      "groupKey": "jaroslav beranek|skrdlovice|5671"
     },
     {
       "id": "karel-zemek-53647-30",
       "glassworks": "Mstišov",
       "author": "Karel Zemek",
+      "category": "autori",
       "pattern": "53647/30",
       "year": "1960",
+      "model_code": "53647",
+      "size_label": "30 cm",
       "height_cm": 30,
       "shape": "Váza",
       "color": "Jantár",
       "uvReactive": false,
-      "isNew": true,
       "uvNote": "",
-      "category": "autori",
+      "isNew": true,
       "dimensions": "Výška 30cm",
       "note": {
         "sk": "Mohutná váza z kolekcie \"Hana\", charakteristická svojími kobaltovo modrými prvkami a bublinami v skle.",
@@ -103,26 +115,31 @@
         "cs": "Mohutná váza z kolekce „Hana“, charakteristická svými kobaltově modrými prvky a bublinami ve skle."
       },
       "sourceUrl": "",
-      "referenceLabel": "",
       "referenceUrl": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Karel%20Zemek/Karel%20Zemek%2030cm%20Hana.webp",
+      "referenceLabel": "",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Karel%20Zemek/Karel%20Zemek%2030cm%20Hana_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 30,
+      "_sortHeight": 30,
+      "groupKey": "karel zemek|mstisov|53647"
     },
     {
       "id": "72036-23",
       "glassworks": "Železný Brod",
-      "author": "",
+      "author": "Železný Brod",
+      "category": "autori",
       "pattern": "72036/23",
       "year": "",
+      "model_code": "72036",
+      "size_label": "23 cm",
       "height_cm": 23,
       "shape": "Misa",
       "color": "Ružová",
       "uvReactive": false,
-      "isNew": true,
       "uvNote": "",
-      "category": "autori",
+      "isNew": true,
       "dimensions": "Širka 23cm",
       "note": {
         "sk": "Masovoprodukované misy zo Železného brodu, množstvo farebných kombinácií.",
@@ -130,26 +147,31 @@
         "cs": "Masově produkované mísy ze Železného Brodu, množství barevných kombinací."
       },
       "sourceUrl": "",
-      "referenceLabel": "",
       "referenceUrl": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/%C5%BDBS/%C5%BDBS%20misa%20ru%C5%BEov%C3%A1.jpg",
+      "referenceLabel": "",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/%C5%BDBS/%C5%BDBS%20misa%20ru%C5%BEov%C3%A1_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 23,
+      "_sortHeight": 23,
+      "groupKey": "zelezny brod|zelezny brod|72036"
     },
     {
       "id": "petr-hora-8316-22",
       "glassworks": "Škrdlovice",
       "author": "Petr Hora",
+      "category": "autori",
       "pattern": "8316/22",
       "year": "1983",
+      "model_code": "8316",
+      "size_label": "22 cm",
       "height_cm": 22,
       "shape": "Valec",
       "color": "Jantárová",
       "uvReactive": false,
-      "isNew": true,
       "uvNote": "",
-      "category": "autori",
+      "isNew": true,
       "dimensions": "Výška 22cm",
       "note": {
         "sk": "Najnižšia verzia vázy od Petra Hory, vyniká svojou charakteristickou štruktúrou a veľkým množstvom farebných kombinácií.",
@@ -157,26 +179,31 @@
         "cs": "Nejnižší verze vázy od Petra Hory, vyniká svou charakteristickou strukturou a velkým množstvím barevných kombinací."
       },
       "sourceUrl": "",
-      "referenceLabel": "",
       "referenceUrl": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Petr%20Hora/Hora%2022cm%20Jant%C3%A1r.jpg",
+      "referenceLabel": "",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Petr%20Hora/Hora%2022cm%20Jant%C3%A1r_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 22,
+      "_sortHeight": 22,
+      "groupKey": "petr hora|skrdlovice|8316"
     },
     {
       "id": "petr-hora-8316-26",
       "glassworks": "Škrdlovice",
       "author": "Petr Hora",
+      "category": "autori",
       "pattern": "8316/26",
       "year": "1983",
-      "height_cm": null,
+      "model_code": "8316",
+      "size_label": "26 cm",
+      "height_cm": 26,
       "shape": "Valec",
       "color": "Biela",
       "uvReactive": false,
-      "isNew": true,
       "uvNote": "",
-      "category": "autori",
+      "isNew": true,
       "dimensions": "Výška 26cm",
       "note": {
         "sk": "Známe vázy od dizajnéra Horu, charakteristická tvorba v podobe pavučín ktoré vychádzajú z jedného stredového bodu.\nVeľké množstvo farebných kombinácií.",
@@ -184,26 +211,31 @@
         "cs": "Známé vázy od designéra Hory, charakteristická tvorba v podobě pavučin vycházejících z jednoho středového bodu. Velké množství barevných kombinací."
       },
       "sourceUrl": "",
-      "referenceLabel": "",
       "referenceUrl": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Petr%20Hora/Hora%2024cm%20biela.jpg",
+      "referenceLabel": "",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Petr%20Hora/Hora%2024cm%20biela_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 26,
+      "_sortHeight": 26,
+      "groupKey": "petr hora|skrdlovice|8316"
     },
     {
       "id": "frantisek-vizner-7048-14-4306",
       "glassworks": "Škrdlovice",
       "author": "František Vízner",
+      "category": "autori",
       "pattern": "7048/14",
       "year": "1970",
+      "model_code": "7048",
+      "size_label": "14 cm",
       "height_cm": 14,
       "shape": "Guľa",
       "color": "Číra",
       "uvReactive": false,
-      "isNew": true,
       "uvNote": "",
-      "category": "autori",
+      "isNew": true,
       "dimensions": "Priemer 14cm",
       "note": {
         "sk": "Guľa v strednej Veľkosti podľa návrhu Františka Víznera, vyrábala sa aj v Beránek s.r.o. 1993-2008.",
@@ -211,26 +243,31 @@
         "cs": "Koule ve střední velikosti podle návrhu Františka Víznera, vyráběla se i v Beránek s.r.o. (1993–2008)."
       },
       "sourceUrl": "",
-      "referenceLabel": "",
       "referenceUrl": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20gu%C4%BEa%20%C4%8Dira%2014cm.jpg",
+      "referenceLabel": "",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20gu%C4%BEa%20%C4%8Dira%2014cm_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 14,
+      "_sortHeight": 14,
+      "groupKey": "frantisek vizner|skrdlovice|7048"
     },
     {
       "id": "frantisek-vizner-8610-30",
       "glassworks": "Škrdlovice",
       "author": "František Vízner",
+      "category": "autori",
       "pattern": "8610/30",
       "year": "1986",
+      "model_code": "8610",
+      "size_label": "30 cm",
       "height_cm": 30,
       "shape": "Kužel",
       "color": "Ružová",
       "uvReactive": false,
-      "isNew": true,
       "uvNote": "",
-      "category": "autori",
+      "isNew": true,
       "dimensions": "Výška 30cm",
       "note": {
         "sk": "Váza kuželovitého tvaru vyrábaná vo viacerých farebných kombináciách.",
@@ -238,12 +275,15 @@
         "cs": "Váza kuželovitého tvaru vyráběná ve více barevných kombinacích."
       },
       "sourceUrl": "",
-      "referenceLabel": "",
       "referenceUrl": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20ru%C5%BEov%C3%BD%20ku%C5%BEel%2030cm.jpg",
+      "referenceLabel": "",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20ru%C5%BEov%C3%BD%20ku%C5%BEel%2030cm_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 30,
+      "_sortHeight": 30,
+      "groupKey": "frantisek vizner|skrdlovice|8610"
     },
     {
       "id": "frantisek-vizner-7602-23",
@@ -252,6 +292,8 @@
       "category": "autori",
       "pattern": "7602/23",
       "year": "1976",
+      "model_code": "7602",
+      "size_label": "23 cm",
       "height_cm": 23,
       "shape": "Valec",
       "color": "Multicolor",
@@ -267,10 +309,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20bubliny%20zelenohned%C3%A1.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20bubliny%20zelenohned%C3%A1_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 23,
+      "_sortHeight": 23,
+      "groupKey": "frantisek vizner|skrdlovice|7602"
     },
     {
       "id": "frantisek-vizner-7117-25",
@@ -279,6 +324,8 @@
       "category": "autori",
       "pattern": "7117/25",
       "year": "1971",
+      "model_code": "7117",
+      "size_label": "25 cm",
       "height_cm": 25,
       "shape": "Valec",
       "color": "Smaragdová",
@@ -294,10 +341,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20anan%C3%A1s%20smaragd%20jant%C3%A1r.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20anan%C3%A1s%20smaragd%20jant%C3%A1r_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 25,
+      "_sortHeight": 25,
+      "groupKey": "frantisek vizner|skrdlovice|7117"
     },
     {
       "id": "frantisek-vizner-7214-11",
@@ -306,6 +356,8 @@
       "category": "autori",
       "pattern": "7214/11",
       "year": "1972",
+      "model_code": "7214",
+      "size_label": "11 cm",
       "height_cm": 11,
       "shape": "Kalamár",
       "color": "Smaragdová",
@@ -321,7 +373,7 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20kalamar%20smaragd.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20kalamar%20smaragd_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
       "variants": [
@@ -329,14 +381,17 @@
           "id": "rubinova-1",
           "color": "Rubínová",
           "height_cm": 11,
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20kalam%C3%A1r%20Rub%C3%ADn.jpg",
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20kalam%C3%A1r%20Rub%C3%ADn_konvertovana%20velkost.webp",
           "uvReactive": false,
           "uvImage": "",
           "uvNote": "",
           "bottomImage": "",
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": 11,
+      "_sortHeight": 11,
+      "groupKey": "frantisek vizner|skrdlovice|7214"
     },
     {
       "id": "frantisek-vizner-6953-28",
@@ -345,6 +400,8 @@
       "category": "autori",
       "pattern": "6953/28",
       "year": "1969",
+      "model_code": "6953",
+      "size_label": "28 cm",
       "height_cm": 28,
       "shape": "Váza",
       "color": "Akvamarín",
@@ -360,10 +417,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20akvamar%C3%ADn%20whirlpool%20dole.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20akvamar%C3%ADn%20whirlpool%20dole_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 28,
+      "_sortHeight": 28,
+      "groupKey": "frantisek vizner|skrdlovice|6953"
     },
     {
       "id": "jan-kotik-5503",
@@ -372,6 +432,8 @@
       "category": "autori",
       "pattern": "5503",
       "year": "1955",
+      "model_code": "5503",
+      "size_label": "",
       "height_cm": 20,
       "shape": "Váza",
       "color": "Hnedá",
@@ -387,99 +449,102 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Kot%C3%ADk%20Ur%C3%A1n%20hned%C3%A1%20(2).jpg",
-      "uvImage": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Kot%C3%ADk%20ur%C3%A1n%20hned%C3%A1.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Kot%C3%ADk%20Ur%C3%A1n%20hned%C3%A1%20(2)_konvertovana%20velkost.webp",
+      "uvImage": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Kot%C3%ADk%20ur%C3%A1n%20hned%C3%A1_konvertovana%20velkost.webp",
       "bottomImage": "",
       "variants": [
         {
           "id": "jantarova-1",
           "color": "Jantárová",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Jan%20kot%C3%ADk%20Jant%C3%A1rov%C3%A1%205503.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 20,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20kot%C3%ADk%20Jant%C3%A1rov%C3%A1%205503_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         },
         {
           "id": "dymova-2",
           "color": "Dymová",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20dymov%C3%A1%205503.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 20,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20dymov%C3%A1%205503_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         },
         {
           "id": "smaragdova-3",
           "color": "Smaragdová",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20smaragd%205503.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 20,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20smaragd%205503_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         },
         {
           "id": "zeleno-modra-4",
           "color": "Zeleno modrá",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20zelenomodr%C3%A1%205503.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 20,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20zelenomodr%C3%A1%205503_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         },
         {
           "id": "medova-5",
           "color": "Medová",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Jan%20kot%C3%ADk%205503%20medov%C3%A1.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 20,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20kot%C3%ADk%205503%20medov%C3%A1_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         },
         {
           "id": "hneda-6",
           "color": "Hnedá",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20hned%C3%A1%205503.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 20,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20hned%C3%A1%205503_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         },
         {
           "id": "ruzova-7",
           "color": "Ružová",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Jan%20kot%C3%ADk%20ru%C5%BEov%C3%A1%205503.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 20,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20kot%C3%ADk%20ru%C5%BEov%C3%A1%205503_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         },
         {
           "id": "slabomodra-8",
           "color": "Slabomodrá",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20slabomodr%C3%A1%205503.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 20,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20slabomodr%C3%A1%205503_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": null,
+      "_sortHeight": 20,
+      "groupKey": "jan kotik|skrdlovice|5503"
     },
     {
       "id": "karel-wunsch-46200-87045-310",
@@ -488,6 +553,8 @@
       "category": "autori",
       "pattern": "46200/87045/310",
       "year": "1961",
+      "model_code": "46200",
+      "size_label": "87045/310 cm",
       "height_cm": null,
       "shape": "",
       "color": "Multicolor",
@@ -503,10 +570,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Karel%20Wunsch/Karel%20wunsch%20dual%2031cm.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Karel%20Wunsch/Karel%20wunsch%20dual%2031cm_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 87045,
+      "_sortHeight": 87045,
+      "groupKey": "karel wunsch|borske sklo|46200"
     },
     {
       "id": "emanuel-beranek-5460",
@@ -515,6 +585,8 @@
       "category": "autori",
       "pattern": "5460",
       "year": "1954",
+      "model_code": "5460",
+      "size_label": "",
       "height_cm": 18,
       "shape": "Váza",
       "color": "Fialová",
@@ -530,22 +602,25 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Ber%C3%A1nek%205460%20fialov%C3%A1.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Ber%C3%A1nek%205460%20fialov%C3%A1_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
       "variants": [
         {
           "id": "modra-1",
           "color": "Modrá",
-          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Ber%C3%A1nek%205460%20modr%C3%A1.jpg",
-          "uvImage": "",
-          "bottomImage": "",
-          "uvReactive": false,
-          "uvNote": "",
           "height_cm": 18,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Ber%C3%A1nek%205460%20modr%C3%A1_konvertovana%20velkost.webp",
+          "uvReactive": false,
+          "uvImage": "",
+          "uvNote": "",
+          "bottomImage": "",
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": null,
+      "_sortHeight": 18,
+      "groupKey": "emanuel beranek|skrdlovice|5460"
     },
     {
       "id": "josef-michal-hospodka-296-1-37",
@@ -554,6 +629,8 @@
       "category": "autori",
       "pattern": "296/1/37",
       "year": "1964",
+      "model_code": "296",
+      "size_label": "1/37 cm",
       "height_cm": 37,
       "shape": "Váza",
       "color": "Fialová",
@@ -569,10 +646,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Josef%20Michal%20Hospodka/Chribska%20cats%20ear%2037cm%20fialova.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Josef%20Michal%20Hospodka/Chribska%20cats%20ear%2037cm%20fialova_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 1,
+      "_sortHeight": 37,
+      "groupKey": "josef michal hospodka|chribska|296"
     },
     {
       "id": "josef-michal-hospodka-337-1-27",
@@ -581,6 +661,8 @@
       "category": "autori",
       "pattern": "337/1/27",
       "year": "1964",
+      "model_code": "337",
+      "size_label": "1/27 cm",
       "height_cm": 27,
       "shape": "Váza",
       "color": "Olivová",
@@ -596,10 +678,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Josef%20Michal%20Hospodka/Chribska%20olivova%20337%201%2027%20.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Josef%20Michal%20Hospodka/Chribska%20olivova%20337%201%2027%20_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 1,
+      "_sortHeight": 27,
+      "groupKey": "josef michal hospodka|chribska|337"
     },
     {
       "id": "ladislav-palecek-7029-11",
@@ -608,6 +693,8 @@
       "category": "autori",
       "pattern": "7029/11",
       "year": "1970",
+      "model_code": "7029",
+      "size_label": "11 cm",
       "height_cm": null,
       "shape": "Popolník",
       "color": "Multicolor",
@@ -623,10 +710,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Ladislav%20Pale%C4%8Dek/Ladislav%20Pale%C4%8Dek%20popelnik.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Ladislav%20Pale%C4%8Dek/Ladislav%20Pale%C4%8Dek%20popelnik_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 11,
+      "_sortHeight": 11,
+      "groupKey": "ladislav palecek|skrdlovice|7029"
     },
     {
       "id": "josef-michal-hospodka-273-3-22-b",
@@ -635,6 +725,8 @@
       "category": "autori",
       "pattern": "273/3/22/B",
       "year": "1966",
+      "model_code": "273",
+      "size_label": "3/22/B cm",
       "height_cm": 27,
       "shape": "Valec",
       "color": "Multicolor",
@@ -650,10 +742,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Josef%20Michal%20Hospodka/Josef%20Michal%20Hospodka%20V%C3%A1za%20rare.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Josef%20Michal%20Hospodka/Josef%20Michal%20Hospodka%20V%C3%A1za%20rare_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 3,
+      "_sortHeight": 27,
+      "groupKey": "josef michal hospodka|chribska|273"
     },
     {
       "id": "karel-zemek-53795-25",
@@ -662,6 +757,8 @@
       "category": "autori",
       "pattern": "53795/25",
       "year": "1963",
+      "model_code": "53795",
+      "size_label": "25 cm",
       "height_cm": 25,
       "shape": "Váza",
       "color": "Jantárova",
@@ -677,10 +774,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Karel%20Zemek/Karel%20zemek%20v%C3%A1za%20Niagara%2025%20cm.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Karel%20Zemek/Karel%20zemek%20v%C3%A1za%20Niagara%2025%20cm_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 25,
+      "_sortHeight": 25,
+      "groupKey": "karel zemek|mstisov|53795"
     },
     {
       "id": "jan-beranek-5954",
@@ -689,6 +789,8 @@
       "category": "autori",
       "pattern": "5954",
       "year": "1959",
+      "model_code": "5954",
+      "size_label": "",
       "height_cm": 9.5,
       "shape": "Žardiniéra",
       "color": "Kobaltová",
@@ -704,10 +806,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Ber%C3%A1nek/Jan%20Ber%C3%A1nek%20%C5%BDardiniera%2034cm.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Ber%C3%A1nek/Jan%20Ber%C3%A1nek%20%C5%BDardiniera%2034cm_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": null,
+      "_sortHeight": 9.5,
+      "groupKey": "jan beranek|skrdlovice|5954"
     },
     {
       "id": "josef-michal-hospodka-338-1-28",
@@ -716,6 +821,8 @@
       "category": "autori",
       "pattern": "338/1/28",
       "year": "1964",
+      "model_code": "338",
+      "size_label": "1/28 cm",
       "height_cm": 28,
       "shape": "Váza",
       "color": "Multicolor",
@@ -731,10 +838,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Josef%20Michal%20Hospodka/Hosef%20Michal%20Hospodka%20dvojfarebn%C3%A1%20.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Josef%20Michal%20Hospodka/Hosef%20Michal%20Hospodka%20dvojfarebn%C3%A1%20_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 1,
+      "_sortHeight": 28,
+      "groupKey": "josef michal hospodka|chribska|338"
     },
     {
       "id": "chribska-ok-154-1-25",
@@ -743,6 +853,8 @@
       "category": "sklarne",
       "pattern": "OK 154/1/25",
       "year": "1960",
+      "model_code": "OK 154",
+      "size_label": "1/25 cm",
       "height_cm": 26,
       "shape": "Váza",
       "color": "Ružová",
@@ -758,10 +870,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Ch%C5%99ibsk%C3%A1/CH%C5%99ibsk%C3%A1%20v%C3%A1za%20OK%20154125.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Ch%C5%99ibsk%C3%A1/CH%C5%99ibsk%C3%A1%20v%C3%A1za%20OK%20154125_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 1,
+      "_sortHeight": 26,
+      "groupKey": "chribska|chribska|ok 154"
     },
     {
       "id": "vlastimil-svoboda-53664-35",
@@ -770,6 +885,8 @@
       "category": "autori",
       "pattern": "53664/35",
       "year": "1963",
+      "model_code": "53664",
+      "size_label": "35 cm",
       "height_cm": 35,
       "shape": "Váza",
       "color": "Multicolor",
@@ -785,10 +902,13 @@
       "sourceUrl": "",
       "referenceUrl": "",
       "referenceLabel": "",
-      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Vlastimil%20Svoboda/Vlastimil%20Svoboda%20V%C3%A1za%20Duha%2034cm.jpg",
+      "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Vlastimil%20Svoboda/Vlastimil%20Svoboda%20V%C3%A1za%20Duha%2034cm_konvertovana%20velkost.webp",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 35,
+      "_sortHeight": 35,
+      "groupKey": "vlastimil svoboda|mstisov|53664"
     },
     {
       "id": "frantisek-vizner",
@@ -797,6 +917,8 @@
       "category": "autori",
       "pattern": "",
       "year": "1968",
+      "model_code": "",
+      "size_label": "",
       "height_cm": 12,
       "shape": "Kváder",
       "color": "Akvamarín",
@@ -815,7 +937,10 @@
       "image": "fotky/František Vízner/Vízner akvamarín 12cm.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": null,
+      "_sortHeight": 12,
+      "groupKey": "__id__|frantisek-vizner"
     },
     {
       "id": "frantisek-vizner-7117-20-7848",
@@ -824,6 +949,8 @@
       "category": "autori",
       "pattern": "7117/20",
       "year": "1971",
+      "model_code": "7117",
+      "size_label": "20 cm",
       "height_cm": 20,
       "shape": "Valec",
       "color": "Zelená",
@@ -854,7 +981,10 @@
           "height_cm": 20.5,
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": 20,
+      "_sortHeight": 20,
+      "groupKey": "frantisek vizner|skrdlovice|7117"
     },
     {
       "id": "frantisek-vizner-7117-13",
@@ -863,6 +993,8 @@
       "category": "autori",
       "pattern": "7117/13",
       "year": "1971",
+      "model_code": "7117",
+      "size_label": "13 cm",
       "height_cm": 14,
       "shape": "Valec",
       "color": "Olivová",
@@ -937,7 +1069,10 @@
           "height_cm": 14,
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": 13,
+      "_sortHeight": 14,
+      "groupKey": "frantisek vizner|skrdlovice|7117"
     },
     {
       "id": "frantisek-vizner-8611-21",
@@ -946,6 +1081,8 @@
       "category": "autori",
       "pattern": "8611/21",
       "year": "1986",
+      "model_code": "8611",
+      "size_label": "21 cm",
       "height_cm": 20.5,
       "shape": "Kužel",
       "color": "Zelená",
@@ -964,7 +1101,10 @@
       "image": "fotky/František Vízner/Vízner kužel zelený.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 21,
+      "_sortHeight": 20.5,
+      "groupKey": "frantisek vizner|skrdlovice|8611"
     },
     {
       "id": "frantisek-vizner-8225-25",
@@ -973,6 +1113,8 @@
       "category": "autori",
       "pattern": "8225/25",
       "year": "1982",
+      "model_code": "8225",
+      "size_label": "25 cm",
       "height_cm": 24.5,
       "shape": "Valec",
       "color": "Ružová",
@@ -1003,7 +1145,10 @@
           "height_cm": 24.5,
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": 25,
+      "_sortHeight": 24.5,
+      "groupKey": "frantisek vizner|skrdlovice|8225"
     },
     {
       "id": "pavel-jezek-7606",
@@ -1012,6 +1157,8 @@
       "category": "autori",
       "pattern": "7606",
       "year": "1976",
+      "model_code": "7606",
+      "size_label": "",
       "height_cm": 27.5,
       "shape": "Váza",
       "color": "Kobaltová",
@@ -1030,7 +1177,10 @@
       "image": "fotky/Pavel Ježek/Pavel Ježek váza kobalt.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": null,
+      "_sortHeight": 27.5,
+      "groupKey": "pavel jezek|skrdlovice|7606"
     },
     {
       "id": "jaroslav-beranek-54181",
@@ -1039,6 +1189,8 @@
       "category": "autori",
       "pattern": "54181",
       "year": "1954",
+      "model_code": "54181",
+      "size_label": "",
       "height_cm": 26.5,
       "shape": "Váza",
       "color": "Kobaltová smaragdová",
@@ -1057,7 +1209,10 @@
       "image": "fotky/Jaroslav Beránek/Jaroslav Beránek elegance kobalt.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": null,
+      "_sortHeight": 26.5,
+      "groupKey": "jaroslav beranek|skrdlovice|54181"
     },
     {
       "id": "frantisek-vizner-7532-12",
@@ -1066,6 +1221,8 @@
       "category": "autori",
       "pattern": "7532/12",
       "year": "1975",
+      "model_code": "7532",
+      "size_label": "12 cm",
       "height_cm": 13,
       "shape": "Misa",
       "color": "Ružová",
@@ -1084,7 +1241,10 @@
       "image": "fotky/František Vízner/Vízner misa Ružová.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 12,
+      "_sortHeight": 13,
+      "groupKey": "frantisek vizner|skrdlovice|7532"
     },
     {
       "id": "jaroslav-svoboda",
@@ -1093,6 +1253,8 @@
       "category": "autori",
       "pattern": "",
       "year": "",
+      "model_code": "",
+      "size_label": "",
       "height_cm": 26,
       "shape": "Valec",
       "color": "Číra",
@@ -1111,7 +1273,10 @@
       "image": "fotky/Jaroslav Svoboda/Váza svoboda rare čira.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": null,
+      "_sortHeight": 26,
+      "groupKey": "__id__|jaroslav-svoboda"
     },
     {
       "id": "jan-beranek-5988",
@@ -1120,6 +1285,8 @@
       "category": "autori",
       "pattern": "5988",
       "year": "1959",
+      "model_code": "5988",
+      "size_label": "",
       "height_cm": 20,
       "shape": "Valec",
       "color": "Red Core",
@@ -1142,92 +1309,95 @@
         {
           "id": "tmavo-zelena-1",
           "color": "Tmavo Zelená",
-          "height_cm": 24.5,
           "image": "fotky/Jan Beránek/Beranek tmavozel.jpg",
-          "uvReactive": false,
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 24.5,
           "dimensions": "24,5"
         },
         {
           "id": "svetlo-zelena-2",
           "color": "Svetlo Zelená",
-          "height_cm": 23.5,
           "image": "fotky/Jan Beránek/Beranek svetlozelena.jpg",
-          "uvReactive": false,
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 23.5,
           "dimensions": "23,5"
         },
         {
           "id": "jantarova-modra-3",
           "color": "Jantárová modrá",
-          "height_cm": 21,
           "image": "fotky/Jan Beránek/Beranek modra jantar.jpg",
-          "uvReactive": false,
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 21,
           "dimensions": "21"
         },
         {
           "id": "jantarova-zelena-4",
           "color": "Jantárová zelená",
-          "height_cm": 20,
           "image": "fotky/Jan Beránek/Beranek jantar zelena.jpg",
-          "uvReactive": false,
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 20,
           "dimensions": "20"
         },
         {
           "id": "kobaltova-modra-5",
           "color": "Kobaltová modrá",
-          "height_cm": 24,
           "image": "fotky/Jan Beránek/Beranek Kobalt modra.jpg",
-          "uvReactive": false,
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 24,
           "dimensions": "24"
         },
         {
           "id": "dymova-6",
           "color": "Dymová",
-          "height_cm": 24,
           "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Ber%C3%A1nek/Jan%20Ber%C3%A1nek%20V%C3%A1za%20dymov%C3%A1.jpg",
-          "uvReactive": false,
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 24,
           "dimensions": ""
         },
         {
           "id": "jantarova-7",
           "color": "Jantárová",
-          "height_cm": 20,
-          "image": "",
-          "uvReactive": false,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Ber%C3%A1nek/Ber%C3%A1nek%20Jant%C3%A1r%2024cm.jpg",
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 20,
           "dimensions": ""
         },
         {
           "id": "olivovo-zelena-8",
           "color": "Olivovo zelená",
-          "height_cm": 24,
-          "image": "",
-          "uvReactive": false,
+          "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Jan%20Ber%C3%A1nek/Ber%C3%A1nek%20olivovozelen%C3%A1%2024cm.jpg",
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 24,
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": null,
+      "_sortHeight": 20,
+      "groupKey": "jan beranek|skrdlovice|5988"
     },
     {
       "id": "jaroslav-spacek",
@@ -1236,6 +1406,8 @@
       "category": "autori",
       "pattern": "",
       "year": "60s",
+      "model_code": "",
+      "size_label": "",
       "height_cm": 25,
       "shape": "Valec",
       "color": "Kobaltová",
@@ -1254,7 +1426,10 @@
       "image": "fotky/Jaromír Špaček/Jaromír Špaček kobalt velky.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": null,
+      "_sortHeight": 25,
+      "groupKey": "__id__|jaroslav-spacek"
     },
     {
       "id": "petr-hora-8316-30",
@@ -1263,6 +1438,8 @@
       "category": "autori",
       "pattern": "8316/30",
       "year": "1983",
+      "model_code": "8316",
+      "size_label": "30 cm",
       "height_cm": 30,
       "shape": "Valec",
       "color": "Multicolor",
@@ -1281,7 +1458,10 @@
       "image": "fotky/Petr Hora/Petr Hora velka.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 30,
+      "_sortHeight": 30,
+      "groupKey": "petr hora|skrdlovice|8316"
     },
     {
       "id": "frantisek-vizner-7411-19",
@@ -1290,6 +1470,8 @@
       "category": "autori",
       "pattern": "7411/19",
       "year": "1974",
+      "model_code": "7411",
+      "size_label": "19 cm",
       "height_cm": 19,
       "shape": "Valec",
       "color": "Zelená",
@@ -1308,7 +1490,10 @@
       "image": "fotky/František Vízner/Vizner zelene pivo stredne.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 19,
+      "_sortHeight": 19,
+      "groupKey": "frantisek vizner|skrdlovice|7411"
     },
     {
       "id": "frantisek-vizner-7532-22",
@@ -1317,6 +1502,8 @@
       "category": "autori",
       "pattern": "7532/22",
       "year": "1975",
+      "model_code": "7532",
+      "size_label": "22 cm",
       "height_cm": 22,
       "shape": "Valec",
       "color": "Zelená",
@@ -1339,15 +1526,18 @@
         {
           "id": "smaragdova-1",
           "color": "Smaragdová",
-          "height_cm": 22,
           "image": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/fotky/Franti%C5%A1ek%20V%C3%ADzner/V%C3%ADzner%20smaragd%20%C5%A1pir%C3%A1la.jpg",
-          "uvReactive": false,
           "uvImage": "",
-          "uvNote": "",
           "bottomImage": "",
+          "uvReactive": false,
+          "uvNote": "",
+          "height_cm": 22,
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": 22,
+      "_sortHeight": 22,
+      "groupKey": "frantisek vizner|skrdlovice|7532"
     },
     {
       "id": "frantisek-vizner-7048-14",
@@ -1356,6 +1546,8 @@
       "category": "autori",
       "pattern": "7048/14",
       "year": "1993-2008",
+      "model_code": "7048",
+      "size_label": "14 cm",
       "height_cm": 14,
       "shape": "Guľa",
       "color": "Ružová",
@@ -1374,7 +1566,10 @@
       "image": "fotky/František Vízner/Vizner gula ruzova.jpg",
       "uvImage": "",
       "bottomImage": "",
-      "variants": []
+      "variants": [],
+      "height_hint": 14,
+      "_sortHeight": 14,
+      "groupKey": "frantisek vizner|sklarna beranek|7048"
     },
     {
       "id": "item-1797983425152",
@@ -1383,6 +1578,8 @@
       "category": "autori",
       "pattern": "7629/25",
       "year": "1976",
+      "model_code": "7629",
+      "size_label": "25 cm",
       "height_cm": 26,
       "shape": "Valec",
       "color": "Zelená",
@@ -1413,7 +1610,10 @@
           "height_cm": 26,
           "dimensions": ""
         }
-      ]
+      ],
+      "height_hint": 25,
+      "_sortHeight": 26,
+      "groupKey": "frantisek vizner|skrdlovice|7629"
     }
   ],
   "referenceCatalogues": [
@@ -1442,6 +1642,80 @@
           ]
         }
       ]
+    }
+  ],
+  "designers": [
+    {
+      "name": "Emanuel Beránek",
+      "photo": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Emanuel%20Ber%C3%A1nek/Emanuel%20Ber%C3%A1nek%205460%20modr%C3%A1_konvertovana%20velkost.webp",
+      "years": "1899-1973",
+      "glassworks": "Škrdlovice, Skláreň Klára, Rudihuť",
+      "bio_sk": "Emanuel Beránek (1899 – 1973) bol významný český sklár a zakladateľ slávnej hute v Škrdloviciach. Sklárskemu remeslu sa vyučil v nemeckom Bernsdorfe a po prvej svetovej vojne pôsobil v Polevsku, kde neskôr viedol úspešnú družstevnú Rudihuť. Po anexii pohraničia v roku 1938 sa vrátil na rodnú Vysočinu a v roku 1941 založil s bratmi malú rodinnú skláreň v Škrdloviciach. Z vojnového nedostatku surovín dokázal vyťažiť unikátny štýl – takzvanú škrdlovickú antiku, charakteristickú bublinatým, saténovým sklom zdobeným nálepmi a voľným tvarovaním za žhava. Jeho tvorba rýchlo zaujala na medzinárodných výstavách a položila základy renomovanej rukodielnej sklárskej tradície pod správou ÚLUV.",
+      "bio_en": "Emanuel Beránek (1899–1973) was a prominent Czech glassmaker and the founder of the renowned Škrdlovice glassworks. He trained in glassmaking in Bernsdorf, Germany, and after World War I worked in Polevsko, where he later directed the successful Rudihuť cooperative. Following the annexation of the borderlands in 1938, he returned to his native Vysočina region and, together with his brothers, established a small family glassworks in Škrdlovice in 1941. Turning wartime shortages of raw materials to his advantage, he created a signature style known as \"Škrdlovice antique,\" characterized by bubbly, satin-like glass decorated with applied details and shaped freehand while molten. His work quickly gained acclaim at international exhibitions and laid the foundation for a celebrated handcrafted glass tradition later operated under ÚLUV.",
+      "bio_cs": "Emanuel Beránek (1899–1973) byl významný český sklář a zakladatel proslulé huti ve Škrdlovicích. Sklářskému řemeslu se vyučil v německém Bernsdorfu a po první světové válce působil v Polevsku, kde později vedl úspěšnou družstevní Rudihuť. Po anexi pohraničí v roce 1938 se vrátil na rodnou Vysočinu a v roce 1941 založil s bratry malou rodinnou sklárnu ve Škrdlovicích. Z válečného nedostatku surovin dokázal vytěžit unikátní styl – takzvanou škrdlovickou antiku, charakteristickou bublinatým, saténovým sklem zdobeným nálepy a volným tvarováním za žhava. Jeho tvorba rychle zaujala na mezinárodních výstavách a položila základy renomované rukodělné sklářské tradice pod správou ÚLUV."
+    },
+    {
+      "name": "Jaroslav Beránek",
+      "photo": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jaroslav%20Ber%C3%A1nek/Jaroslav%20Ber%C3%A1nek%20elegance%20kobalt_konvertovana%20velkost.webp",
+      "years": "1927–2006",
+      "glassworks": "Škrdlovice",
+      "bio_sk": "Sklár a výtvarník Jaroslav Beránek (1927 – 2006) zasvätil svoju kariéru legendárnej škrdlovickej dielni, kde sa formovala podoba povojnového československého dizajnu. Miesto strojovej presnosti a foriem sa spoliehal na remeselnú zručnosť, prácu s masívnym sklom a výrazné farebné prechody, ktoré dodávali každému kusu originálny rukopis.",
+      "bio_en": "Glassmaker and artist Jaroslav Beránek (1927–2006) dedicated his career to the legendary Škrdlovice workshop, where the face of postwar Czechoslovak design was shaped. Rather than relying on mechanical precision and molds, he embraced hands-on craftsmanship, working with heavy glass and bold color transitions that gave each piece a distinct, individual signature.",
+      "bio_cs": "Sklář a výtvarník Jaroslav Beránek (1927–2006) zasvětil svou kariéru legendární škrdlovické dílně, kde se formovala podoba poválečného československého designu. Místo strojové přesnosti a forem se spoléhal na řemeslnou zručnost, práci s masivním sklem a výrazné barevné přechody, které dodávaly každému kusu originální rukopis."
+    },
+    {
+      "name": "Jan Beránek",
+      "photo": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Ber%C3%A1nek/Beranek%20redcore_konvertovana%20velkost.webp",
+      "years": "1933-",
+      "glassworks": "Škrdlovice",
+      "bio_sk": "Jan Beránek (narodený v Polevsku) bol popredný sklársky majster, huťmajster a dizajnér, ktorý zasvätil celú svoju kariéru v rokoch 1948 – 1987 huti v Škrdloviciach. Remeslu sa vyučil u svojho otca Emanuela Beránka a následne v roku 1956 absolvoval Strednú priemyselnú školu sklársku v Novom Bore. Od roku 1957 pôsobil ako vedúci dielne a huťmajster, pričom už od konca 50. rokov tvoril vlastné návrhy váz, mís, svietnikov a ťažítek. Počas štyroch dekád realizoval priamo pri peci aj ikonické diela pre významných výtvarníkov, akými boli Stanislav Libenský, František Vízner, Pavel Hlava, Karel Wünsch či Jaroslav Svoboda.",
+      "bio_en": "Jan Beránek (born in Polevsko) was a leading Czech master glassmaker, furnace master, and designer who dedicated his entire career (1948–1987) to the Škrdlovice glassworks. He trained under his father, Emanuel Beránek, and later graduated from the Secondary School of Glassmaking in Nový Bor in 1956. From 1957, he served as workshop leader and furnace master, creating his own designs for vases, bowls, candleholders, and paperweights starting in the late 1950s. Over four decades, he also executed iconic pieces directly at the furnace for prominent artists such as Stanislav Libenský, František Vízner, Pavel Hlava, Karel Wünsch, and Jaroslav Svoboda.",
+      "bio_cs": "Jan Beránek (narozen v Polevsku) byl přední sklářský mistr, huťmistr a designér, který zasvětil celou svou kariéru v letech 1948–1987 huti ve Škrdlovicích. Řemeslu se vyučil u svého otce Emanuela Beránka a následně v roce 1956 absolvoval Střední průmyslovou školu sklářskou v Novém Boru. Od roku 1957 působil jako vedoucí dílny a huťmistr, přičemž už od konce 50. let tvořil vlastní návrhy váz, mís, svícnů a těžítek. Během čtyř dekád realizoval přímo u pece také ikonická díla pro významné výtvarníky, jakými byli Stanislav Libenský, František Vízner, Pavel Hlava, Karel Wünsch či Jaroslav Svoboda."
+    },
+    {
+      "name": "Petr Hora",
+      "photo": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Petr%20Hora/Petr%20Hora%20velka_konvertovana%20velkost.webp",
+      "years": "1949",
+      "glassworks": "Škrdlovice",
+      "bio_sk": "Petr Hora je popredný český sklár, sochár a dizajnér. Remeselné základy získal na Odbornom učilišti sklárskom v Chlume u Třeboně a v roku 1971 absolvoval Strednú umeleckopriemyselnú školu sklársku v Železnom Brode. Svojou tvorbou je neodmysliteľne spätý so sklárskou huťou v Škrdloviciach, kde v rokoch 1971 – 1991 pôsobil ako vedúci výtvarník a riaditeľ.",
+      "bio_en": "Petr Hora (born 1949, Brno) is a prominent Czech glassmaker, sculptor, and designer. He trained at the Vocational Glassmaking School in Chlum u Třeboně and graduated from the Secondary School of Applied Arts in Glassmaking in Železný Brod in 1971. His career is closely tied to the Škrdlovice glassworks, where he served as chief designer and director from 1971 to 1991.",
+      "bio_cs": "Petr Hora (* 1949, Brno) je přední český sklář, sochař a designér. Řemeslné základy získal na Odborném učilišti sklářském v Chlumu u Třeboně a v roce 1971 absolvoval Střední uměleckoprůmyslovou školu sklářskou v Železném Brodě. Svou tvorbou je neodmyslitelně spjat se sklářskou hutí ve Škrdlovicích, kde v letech 1971–1991 působil jako vedoucí výtvarník a ředitel."
+    },
+    {
+      "name": "Josef Michal Hospodka",
+      "photo": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Josef%20Michal%20Hospodka/Josef%20Michal%20Hospodka%20V%C3%A1za%20rare_konvertovana%20velkost.webp",
+      "years": "1923-1989",
+      "glassworks": "Chřibská (Borské sklo / Crystalex), Nový Bor",
+      "bio_sk": "Josef Michal Hospodka (1923 – 1989) bol významný český sklársky výtvarník, maliar a pedagóg. Vyštudoval Štátnu grafickú školu v Prahe a následne do roku 1945 ateliér profesora J. Holečka na Umeleckopriemyselnej škole. Po vojne sa usadil v pohraničí, kde viedol oddelenie hutného skla na škole v Novom Bore a stál pri zrode základných kolekcií chřibského hutného skla. Neskôr pôsobil ako vedúci návrhár podniku Borské sklo a riaditeľ sklárne v Chřibskej, v rokoch 1970 – 1984 viedol Strednú priemyselnú školu sklársku v Kamenickom Šenove a do konca života tvoril pre závod Crystalex. Do výroby zaviedol inovatívnu metódu odstredivého liatia a preslávil sa najmä masívnymi, farebnými vázami z hutného skla, ktoré získali viaceré medzinárodné ocenenia.",
+      "bio_en": "Josef Michal Hospodka (1923–1989) was a prominent Czech glass artist, painter, and educator. He graduated from the State Graphic School in Prague and later studied under Professor J. Holeček at the School of Applied Arts until 1945. After World War II, he moved to the borderlands, leading the studio glass department in Nový Bor and shaping the signature collections of Chřibská hot-formed glass. He later served as chief designer for Borské sklo, director of the Chřibská glassworks, and director of the Secondary School of Glassmaking in Kamenický Šenov (1970–1984), before working as a designer for Crystalex until his death. He introduced the innovative technique of centrifugal casting and became celebrated for his massive, vibrantly colored studio glass vases, which earned international acclaim.",
+      "bio_cs": "Josef Michal Hospodka (1923–1989) byl významný český sklářský výtvarník, malíř a pedagog. Vystudoval Státní grafickou školu v Praze a následně do roku 1945 ateliér profesora J. Holečka na Uměleckoprůmyslové škole. Po válce se usadil v pohraničí, kde vedl oddělení hutního skla na škole v Novém Boru a stál u zrodu základních kolekcí chřibského hutního skla. Později působil jako vedoucí návrhář podniku Borské sklo a ředitel sklárny v Chřibské, v letech 1970–1984 vedl Střední průmyslovou školu sklářskou v Kamenickém Šenově a do konce života tvořil pro závod Crystalex. Do výroby zavedl inovativní metodu odstředivého lití a proslavil se zejména masivními, barevnými vázami z hutního skla, které získaly řadu mezinárodních ocenění."
+    },
+    {
+      "name": "Chřibská",
+      "photo": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Ch%C5%99ibsk%C3%A1/CH%C5%99ibsk%C3%A1%20v%C3%A1za%20OK%20154125_konvertovana%20velkost.webp",
+      "years": "1414–2007",
+      "glassworks": "Chřibská",
+      "bio_sk": "Skláreň v Chřibskej patrí medzi najstaršie nepretržite fungujúce hute v Európe s tradíciou siahajúcou až do roku 1414. V druhej polovici 20. storočia sa stala synonymom pre československé hutné sklo – najmä vďaka masívnym, voľne tvarovaným vázam a misám s výraznými farebnými jadrami a prechodmi, často pripisovaným Josefovi Hospodkovi. Keďže mnohé kusy vznikali ako kolektívna práca sklárskych majstrov alebo sa k nim nezachovali pôvodné vzorkovníky, táto kategória združuje autentické diela hute Chřibská bez presne určeného autora.",
+      "bio_en": "The Chřibská glassworks ranks among the oldest continuously operating glassworks in Europe, with roots dating back to 1414. In the second half of the 20th century, it became synonymous with Czechoslovak studio and hot-formed glass—especially massive, freehand-shaped vases and bowls with bold colored cores and transitions, often associated with Josef Hospodka. Because many pieces were produced collaboratively by master glassmakers or lack surviving catalog records, this entry groups authentic Chřibská glassworks productions without a confirmed individual designer.",
+      "bio_cs": "Sklárna v Chřibské patří mezi nejstarší nepřetržitě fungující hutě v Evropě s tradicí sahající až do roku 1414. V druhé polovině 20. století se stala synonymem pro československé hutní sklo – zejména díky masivním, volně tvarovaným vázám a mísám s výraznými barevnými jádry a přechody, často připisovaným Josefu Hospodkovi. Protože řada kusů vznikala jako kolektivní práce sklářských mistrů nebo se k nim nedochovaly původní vzorníky, tato kategorie sdružuje autentická díla hutě Chřibská bez přesně určeného autora."
+    },
+    {
+      "name": "Pavel Ježek",
+      "photo": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Pavel%20Je%C5%BEek/Pavel%20Je%C5%BEek%20v%C3%A1za%20kobalt_konvertovana%20velkost.webp",
+      "years": "1938 – 1999",
+      "glassworks": "Škrdlovice, Železnobrodské sklo",
+      "bio_sk": "Pavel Ježek bol významný český sochár, sklársky výtvarník a pedagóg. Vyštudoval sklársku školu v Železnom Brode a neskôr sochárstvo a sklárske umenie na VŠUP v Prahe u profesora Stanislava Libenského. Od roku 1968 pôsobil ako pedagóg a v 90. rokoch viedol Strednú umeleckoprůmyslovú školu sklársku v Železnom Brode, ktorú výrazne zmodernizoval a priviedol k medzinárodnému uznaniu. V rokoch 1974 – 1982 spolupracoval so sklárňou v Škrdloviciach, pre ktorú navrhol približne 50 vzorov jednoduchého a funkčného hutného skla s nálepmi a farebnými pásmi. Ako sochár sa preslávil experimentálnymi plastikami, v ktorých originálne spájal masívne liate a brúsené sklo s kovom, drevom či jutou.",
+      "bio_en": "Pavel Ježek was a prominent Czech sculptor, glass artist, and educator. He graduated from the glassmaking school in Železný Brod and later studied sculpture and glass art under Professor Stanislav Libenský at the Academy of Arts, Architecture and Design (UMPRUM) in Prague. From 1968, he taught at the Secondary School of Applied Arts in Glassmaking in Železný Brod, serving as its director in the 1990s, where he modernized the institution and led it to international acclaim. Between 1974 and 1982, he collaborated with the Škrdlovice glassworks, designing around 50 patterns of simple, functional hot-formed glass featuring applied details and colored bands. As a sculptor, he gained recognition for experimental pieces that combined massive cast and cut glass with metal, wood, and jute.",
+      "bio_cs": "Pavel Ježek byl významný český sochař, sklářský výtvarník a pedagog. Vystudoval sklářskou školu v Železném Brodě a později sochařství a sklářské umění na VŠUP v Praze u profesora Stanislava Libenského. Od roku 1968 působil jako pedagog a v 90. letech vedl Střední uměleckoprůmyslovou školu sklářskou v Železném Brodě, kterou výrazně zmodernizoval a přivedl k mezinárodnímu uznání. V letech 1974–1982 spolupracoval se sklárnou ve Škrdlovicích, pro kterou navrhl přibližně 50 vzorů jednoduchého a funkčního hutního skla s nálepy a barevnými pásy. Jako sochař se proslavil experimentálními plastikami, v nichž originálně spojoval masivní lité a broušené sklo s kovem, dřevem či jutou."
+    },
+    {
+      "name": "Jan Kotík",
+      "photo": "https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev/Glassatlas/Fotky/fotky/Jan%20Kot%C3%ADk/Jan%20Kot%C3%ADk%20smaragd%205503_konvertovana%20velkost.webp",
+      "years": "1916 – 2002",
+      "glassworks": "Škrdlovice (ÚLUV)",
+      "bio_sk": "Jan Kotík bol všestranný český maliar, grafik, priemyselný výtvarník a pedagóg. Vyučil sa za typografa a v rokoch 1935 – 1941 študoval na Umeleckopriemyselnej škole v Prahe u profesora Jaroslava Bendu. Bol členom významnej Skupiny 42, Umělecké besedy a spolku Hollar. V rokoch 1947 – 1953 pôsobil v Ústredí ľudovej a umeleckej výroby (ÚLUV), kde viedol návrhárske ateliéry a úzko spolupracoval so sklárňou v Škrdloviciach. Svoju tvorbu prezentoval na svetových výstavách Expo 58 v Bruseli, Expo 67 v Montreale a na Benátskom bienále. V roku 1969 emigroval do Západného Berlína, neskôr pôsobil ako pedagóg v nemeckom Ulme, absolvoval pobyty v Paríži a New Yorku a stal sa členom berlínskej Akademie der Künste.",
+      "bio_en": "Jan Kotík was a versatile Czech painter, graphic artist, industrial designer, and educator. Originally trained as a typographer, he studied under Professor Jaroslav Benda at the School of Applied Arts in Prague from 1935 to 1941. He was a member of the influential Group 42 (Skupina 42), Umělecká beseda, and the Hollar association. Between 1947 and 1953, he worked at the Center for Folk and Artistic Production (ÚLUV), leading its design studios and collaborating closely with the Škrdlovice glassworks. His work was featured at Expo 58 in Brussels, Expo 67 in Montreal, and the Venice Biennale. In 1969, he emigrated to West Berlin, later taught in Ulm, held residencies in Paris and New York, and became a member of the Academy of Arts (Akademie der Künste) in Berlin.",
+      "bio_cs": "Jan Kotík byl všestranný český malíř, grafik, průmyslový výtvarník a pedagog. Vyučil se typografem a v letech 1935–1941 studoval na Uměleckoprůmyslové škole v Praze u profesora Jaroslava Bendy. Byl členem významné Skupiny 42, Umělecké besedy a spolku Hollar. V letech 1947–1953 působil v Ústředí lidové a umělecké výroby (ÚLUV), kde vedl návrhářské ateliéry a úzce spolupracoval se sklárnou ve Škrdlovicích. Svou tvorbu prezentoval na světových výstavách Expo 58 v Bruselu, Expo 67 v Montrealu a na Benátském bienále. V roce 1969 emigroval do Západního Berlína, později působil jako pedagog v německém Ulmu, absolvoval pobyty v Paříži a New Yorku a stal se členem berlínské Akademie der Künste."
     }
   ],
   "glassworks": [
