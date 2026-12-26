@@ -1040,6 +1040,7 @@
             view: 'hero', filterType: 'all', filterValue: '', searchQuery: '',
             selectedRefCatalogId: null, selectedRefPageId: null,
             filterGlassworks: '', filterDecade: '', filterShape: '', filterColor: '', filterHeightMin: '', filterHeightMax: '', filterUvOnly: false, sortBy: 'default',
+            sidebarGlassworksOpen: false, sidebarAuthorsOpen: false,
             selectedItemId: null, selectedVariantIndex: -1, detailVariantUvOnly: false,
             compareIds: [], userComparePhotoUrl: null, uvModeByItem: {}, detailPhotoMode: 'day',
             heroSlideIndex: 0
@@ -1514,6 +1515,24 @@
             return `<section class="fade-in py-6 pb-20"><div class="flex flex-wrap items-center justify-between gap-4 mb-6"><button onclick="navigate('refCatalog', { selectedRefCatalogId: '${escapeHtml(cat.id)}' })" class="text-gold hover:text-gold-hover font-medium text-sm">&lt; ${escapeHtml(cat.title)}</button>${isAdmin ? `<button onclick="openRefPageModal('${escapeHtml(cat.id)}', '${escapeHtml(page.id)}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-semibold px-4 py-2 rounded-full transition">${t('editRefPage')}</button>` : ''}</div><div class="bg-forest-light/60 border border-forest-hover rounded-3xl p-4 sm:p-6 mb-10"><div class="mb-4"><p class="text-xs uppercase tracking-widest text-gold font-semibold">${escapeHtml(cat.title)}${page.pageNumber ? ' • ' + escapeHtml(page.pageNumber) : ''}</p><h2 class="font-display text-2xl sm:text-4xl text-cream tracking-wide">${escapeHtml(page.title || page.pageNumber || 'Strana')}</h2></div><div onclick="openLightbox('${escapeHtml(pageImgSrc)}', '${escapeHtml(cat.title)}')" class="cursor-zoom-in bg-forest rounded-2xl p-3 sm:p-5 border border-forest-hover flex items-center justify-center"><img src="${escapeHtml(pageImgSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_REF_SVG}';" alt="${escapeHtml(page.title)}" class="max-h-[68vh] w-auto object-contain rounded-xl"></div></div><h3 class="font-display text-2xl sm:text-3xl text-gold tracking-wide mb-5">${t('linkedVases')} (${linkedItems.length})</h3><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">${vaseCards || `<p class="text-cream/70 col-span-full">${t('noLinkedVases')}</p>`}</div></section>`;
         }
 
+        function toggleSidebarSection(section) {
+            if (section === 'glassworks') state.sidebarGlassworksOpen = !state.sidebarGlassworksOpen;
+            else if (section === 'authors') state.sidebarAuthorsOpen = !state.sidebarAuthorsOpen;
+            render();
+        }
+
+        function selectSidebarFilter(type, value) {
+            if (state.filterType === type && state.filterValue === value) {
+                state.filterType = 'all';
+                state.filterValue = '';
+            } else {
+                state.filterType = type;
+                state.filterValue = value;
+            }
+            state.view = 'list';
+            render();
+        }
+
         function renderList() {
             const allItems = appData.items || [];
             const items = getFilteredItems();
@@ -1530,6 +1549,7 @@
 
             // Unique filter options from full dataset (including variants)
             const gwOptions = Array.from(new Set([...(appData.glassworks || []), ...allItems.map(i => i.glassworks).filter(Boolean)])).sort((a, b) => a.localeCompare(b, 'sk'));
+            const authorOptions = Array.from(new Set(allItems.map(i => (i.author || '').trim()).filter(Boolean))).sort((a, b) => getAuthorSurname(a).localeCompare(getAuthorSurname(b), 'sk'));
             const decadeSet = new Set();
             allItems.forEach(i => { const y = getYearNumber(i.year); if (y !== null) decadeSet.add(Math.floor(y / 10) * 10); });
             const decadeOptions = Array.from(decadeSet).sort((a, b) => a - b);
@@ -1547,16 +1567,48 @@
                 state.filterUvOnly || state.sortBy !== 'default' || state.filterType !== 'all'
             );
 
+            // Floating (sticky) left sidebar with two collapsible lists
+            const gwListHtml = gwOptions.map(gw => {
+                const count = allItems.filter(i => i.glassworks === gw).length;
+                const active = state.filterType === 'glassworks' && state.filterValue === gw;
+                return `<button type="button" onclick="selectSidebarFilter('glassworks', '${escapeHtml(gw)}')" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm transition flex items-center justify-between gap-2 ${active ? 'bg-gold text-forest font-bold' : 'text-cream/85 hover:bg-forest hover:text-gold'}"><span class="truncate">${escapeHtml(gw)}</span><span class="text-[10px] px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-forest/15 text-forest' : 'bg-forest text-gold'}">${count}</span></button>`;
+            }).join('');
+
+            const authorListHtml = authorOptions.map(author => {
+                const count = allItems.filter(i => i.author === author).length;
+                const active = state.filterType === 'author' && state.filterValue === author;
+                return `<button type="button" onclick="selectSidebarFilter('author', '${escapeHtml(author)}')" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm transition flex items-center justify-between gap-2 ${active ? 'bg-gold text-forest font-bold' : 'text-cream/85 hover:bg-forest hover:text-gold'}"><span class="truncate">${escapeHtml(author)}</span><span class="text-[10px] px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-forest/15 text-forest' : 'bg-forest text-gold'}">${count}</span></button>`;
+            }).join('');
+
+            const leftSidebar = `
+                <aside class="lg:col-span-3 lg:sticky lg:top-24 lg:self-start space-y-3 z-20">
+                    <div class="bg-forest-light/90 backdrop-blur-md border border-forest-hover rounded-3xl overflow-hidden shadow-xl">
+                        <button type="button" onclick="toggleSidebarSection('glassworks')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-forest-hover/60 transition">
+                            <span class="font-display text-lg text-gold tracking-wide">${t('glassworks')}</span>
+                            <span class="flex items-center gap-2 text-xs text-cream/60">
+                                <span>${gwOptions.length}</span>
+                                <svg class="w-4 h-4 text-gold transition-transform ${state.sidebarGlassworksOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </span>
+                        </button>
+                        ${state.sidebarGlassworksOpen ? `<div class="px-2 pb-3 max-h-64 overflow-y-auto space-y-1 border-t border-forest-hover/60 pt-2">${gwListHtml || `<p class="text-xs text-cream/50 px-3 py-2">—</p>`}</div>` : ''}
+                    </div>
+
+                    <div class="bg-forest-light/90 backdrop-blur-md border border-forest-hover rounded-3xl overflow-hidden shadow-xl">
+                        <button type="button" onclick="toggleSidebarSection('authors')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-forest-hover/60 transition">
+                            <span class="font-display text-lg text-gold tracking-wide">${t('authors')}</span>
+                            <span class="flex items-center gap-2 text-xs text-cream/60">
+                                <span>${authorOptions.length}</span>
+                                <svg class="w-4 h-4 text-gold transition-transform ${state.sidebarAuthorsOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </span>
+                        </button>
+                        ${state.sidebarAuthorsOpen ? `<div class="px-2 pb-3 max-h-72 overflow-y-auto space-y-1 border-t border-forest-hover/60 pt-2">${authorListHtml || `<p class="text-xs text-cream/50 px-3 py-2">—</p>`}</div>` : ''}
+                    </div>
+                </aside>
+            `;
+
             const filterPanel = `
                 <div class="bg-forest-light/80 border border-forest-hover rounded-3xl p-4 sm:p-5 mb-6 space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs sm:text-sm">
-                        <div>
-                            <label class="block text-gold/90 text-[11px] font-semibold mb-1">${t('filterGlassworks')}</label>
-                            <select onchange="state.filterGlassworks = this.value; render();" class="w-full bg-forest text-cream rounded-xl px-3 py-2 border border-forest-hover focus:outline-none focus:border-gold">
-                                <option value="">${t('filterAll')}</option>
-                                ${gwOptions.map(g => `<option value="${escapeHtml(g)}" ${state.filterGlassworks === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
-                            </select>
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
                         <div>
                             <label class="block text-gold/90 text-[11px] font-semibold mb-1">${t('filterDecade')}</label>
                             <select onchange="state.filterDecade = this.value; render();" class="w-full bg-forest text-cream rounded-xl px-3 py-2 border border-forest-hover focus:outline-none focus:border-gold">
@@ -1626,7 +1678,7 @@
 
             const emptyState = `<div class="col-span-full bg-forest-light/50 border border-forest-hover rounded-3xl p-10 text-center space-y-4"><p class="text-cream/80 text-sm sm:text-base">${t('noResults')}</p><button onclick="resetAllFilters()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-6 py-2.5 rounded-full transition">${t('showAll')}</button></div>`;
 
-            return `<section class="fade-in py-4 pb-20"><div class="flex flex-wrap items-center justify-between gap-4 mb-6"><div><button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm mb-2">&lt; ${t('backCategories')}</button><h2 class="font-display text-3xl sm:text-5xl text-gold tracking-wide">${heading}</h2></div><div class="flex items-center gap-3"><span class="text-xs text-cream/60 font-medium">${items.length} / ${allItems.length}</span>${isAdmin ? `<button onclick="openAddModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">+ ${t('addItem')}</button>` : ''}</div></div>${filterPanel}<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">${cards || emptyState}</div></section>`;
+            return `<section class="fade-in py-4 pb-20"><div class="flex flex-wrap items-center justify-between gap-4 mb-6"><div><button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm mb-2">&lt; ${t('backCategories')}</button><h2 class="font-display text-3xl sm:text-5xl text-gold tracking-wide">${heading}</h2></div><div class="flex items-center gap-3"><span class="text-xs text-cream/60 font-medium">${items.length} / ${allItems.length}</span>${isAdmin ? `<button onclick="openAddModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">+ ${t('addItem')}</button>` : ''}</div></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">${leftSidebar}<div class="lg:col-span-9">${filterPanel}<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${cards || emptyState}</div></div></div></section>`;
         }
 
         function renderDetail() {
