@@ -1279,6 +1279,7 @@
             const safe = { categories: [], items: [], referenceCatalogues: [], designers: [] };
             safe.designers = (raw && Array.isArray(raw.designers)) ? raw.designers.map(d => ({
                 name: (d.name || '').trim(),
+                photo: (d.photo || '').trim(),
                 years: (d.years || '').trim(),
                 glassworks: (d.glassworks || '').trim(),
                 bio_sk: (d.bio_sk || '').trim(),
@@ -1633,13 +1634,17 @@
             const cards = list.map(author => {
                 const profile = (appData.designers || []).find(d => d.name === author);
                 const count = (appData.items || []).filter(i => i.author === author).length;
-                return `<div onclick="navigate('designerDetail', { selectedDesignerName: '${escapeHtml(author).replace(/'/g, '&#39;')}' })" class="cursor-pointer bg-forest-light hover:bg-forest-hover text-cream p-5 rounded-2xl border border-forest-hover hover:border-gold/50 transition flex flex-col justify-between gap-2">
-                    <div>
-                        <h3 class="font-display text-xl text-gold">${escapeHtml(author)}</h3>
-                        ${profile && profile.years ? `<p class="text-xs text-cream/65">${escapeHtml(profile.years)}</p>` : ''}
-                        ${profile && profile.glassworks ? `<p class="text-xs text-cream/75 mt-1">${escapeHtml(profile.glassworks)}</p>` : ''}
+                const photoSrc = profile && profile.photo ? resolveAssetUrl(profile.photo) : '';
+                return `<div onclick="navigate('designerDetail', { selectedDesignerName: '${escapeHtml(author).replace(/'/g, '&#39;')}' })" class="cursor-pointer bg-forest-light hover:bg-forest-hover text-cream p-5 rounded-2xl border border-forest-hover hover:border-gold/50 transition flex items-start gap-4">
+                    ${photoSrc ? `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-forest border border-forest-hover shrink-0"><img src="${escapeHtml(photoSrc)}" onerror="this.onerror=null;this.style.display='none';" alt="${escapeHtml(author)}" loading="lazy" class="w-full h-full object-cover object-top"></div>` : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-forest border border-forest-hover shrink-0 flex items-center justify-center text-gold/60 font-display text-2xl">${escapeHtml((author || '?').charAt(0).toUpperCase())}</div>`}
+                    <div class="flex-1 min-w-0 flex flex-col justify-between gap-2 self-stretch">
+                        <div>
+                            <h3 class="font-display text-xl text-gold truncate">${escapeHtml(author)}</h3>
+                            ${profile && profile.years ? `<p class="text-xs text-cream/65">${escapeHtml(profile.years)}</p>` : ''}
+                            ${profile && profile.glassworks ? `<p class="text-xs text-cream/75 mt-1 truncate">${escapeHtml(profile.glassworks)}</p>` : ''}
+                        </div>
+                        <span class="text-xs text-gold bg-forest px-2.5 py-0.5 rounded-full self-start">${count}</span>
                     </div>
-                    <span class="text-xs text-gold bg-forest px-2.5 py-0.5 rounded-full self-start">${count}</span>
                 </div>`;
             }).join('');
             return `<section class="fade-in py-6">
@@ -1672,11 +1677,14 @@
                         ${d ? `<button onclick="deleteDesignerProfile('${escapeHtml(name).replace(/'/g, '&#39;')}')" class="bg-red-900/60 hover:bg-red-800 text-cream border border-red-500/40 text-xs px-4 py-2 rounded-full transition">${t('deleteDesigner')}</button>` : ''}
                     </div>` : ''}
                 </div>
-                <div class="bg-forest-light/70 border border-forest-hover rounded-3xl p-6 mb-8 space-y-2">
-                    <h2 class="font-display text-3xl sm:text-5xl text-gold">${escapeHtml(name)}</h2>
-                    ${d && d.years ? `<p class="text-sm text-cream/80"><strong>${t('yearsLabel')}:</strong> ${escapeHtml(d.years)}</p>` : ''}
-                    ${d && d.glassworks ? `<p class="text-sm text-cream/80"><strong>${t('glassworks')}:</strong> ${escapeHtml(d.glassworks)}</p>` : ''}
-                    ${bio ? `<p class="text-sm text-cream/85 leading-relaxed pt-2 whitespace-pre-line">${escapeHtml(bio)}</p>` : ''}
+                <div class="bg-forest-light/70 border border-forest-hover rounded-3xl p-6 mb-8 flex flex-col sm:flex-row gap-6 items-start">
+                    ${d && d.photo ? `<div onclick="openLightbox('${escapeHtml(resolveAssetUrl(d.photo))}', '${escapeHtml(name)}')" class="cursor-zoom-in w-36 h-44 sm:w-44 sm:h-52 rounded-2xl overflow-hidden bg-forest border border-forest-hover shrink-0 shadow-lg"><img src="${escapeHtml(resolveAssetUrl(d.photo))}" onerror="this.onerror=null;this.style.display='none';" alt="${escapeHtml(name)}" class="w-full h-full object-cover object-top"></div>` : ''}
+                    <div class="space-y-2 flex-1 min-w-0">
+                        <h2 class="font-display text-3xl sm:text-5xl text-gold">${escapeHtml(name)}</h2>
+                        ${d && d.years ? `<p class="text-sm text-cream/80"><strong>${t('yearsLabel')}:</strong> ${escapeHtml(d.years)}</p>` : ''}
+                        ${d && d.glassworks ? `<p class="text-sm text-cream/80"><strong>${t('glassworks')}:</strong> ${escapeHtml(d.glassworks)}</p>` : ''}
+                        ${bio ? `<p class="text-sm text-cream/85 leading-relaxed pt-2 whitespace-pre-line">${escapeHtml(bio)}</p>` : ''}
+                    </div>
                 </div>
                 <h3 class="font-display text-2xl text-gold mb-4">${t('designerWorks')} (${works.length})</h3>
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${worksHtml || `<p class="text-cream/70 col-span-full">—</p>`}</div>
@@ -2016,7 +2024,7 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                         <div class="lg:col-span-5 space-y-5">
                             <p class="text-gold font-semibold text-sm">${escapeHtml(item.glassworks)}</p>
-                            <h2 class="font-display text-3xl sm:text-4xl text-gold">${escapeHtml(item.author)}</h2>
+                            <h2 class="font-display text-3xl sm:text-4xl text-gold"><button type="button" onclick="navigate('designerDetail', { selectedDesignerName: '${escapeHtml(item.author || '').replace(/'/g, '&#39;')}' })" class="hover:text-gold-hover hover:underline text-left transition">${escapeHtml(item.author)}</button></h2>
                             <p class="text-sm text-cream/90">${t('pattern')}: <strong>${escapeHtml(item.pattern || '—')}</strong> • ${t('year')}: <strong>${escapeHtml(item.year || '—')}</strong></p>
                             ${(displayColor || displayHeight) ? `<p class="text-sm text-cream/85">${displayColor ? `${t('color')}: <strong>${escapeHtml(displayColor)}</strong>` : ''}${displayColor && displayHeight ? ' • ' : ''}${displayHeight ? `${t('height')}: <strong>${escapeHtml(displayHeight)}</strong>` : ''}</p>` : ''}
                             ${displayDimensions ? `<p class="text-sm text-cream/85">${escapeHtml(formatDimensions(displayDimensions))}</p>` : ''}
@@ -2401,6 +2409,10 @@
                     <label class="block text-xs text-cream/75 mb-1">Meno dizajnéra *</label>
                     <input id="designerName" required class="w-full bg-forest-light border border-forest-hover rounded-xl px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold">
                 </div>
+                <div>
+                    <label class="block text-xs text-cream/75 mb-1">Fotka dizajnéra (URL alebo cesta, napr. dizajneri/vizner.webp)</label>
+                    <input id="designerPhoto" placeholder="dizajneri/vizner.webp alebo https://..." class="w-full bg-forest-light border border-forest-hover rounded-xl px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold">
+                </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs text-cream/75 mb-1">Roky (napr. 1931–2020)</label>
@@ -2437,6 +2449,7 @@
             document.getElementById('designerModalTitle').textContent = d ? t('editDesigner') : t('addDesigner');
             document.getElementById('designerOrigName').value = d ? d.name : '';
             document.getElementById('designerName').value = d ? d.name : (name || '');
+            document.getElementById('designerPhoto').value = d ? (d.photo || '') : '';
             document.getElementById('designerYears').value = d ? (d.years || '') : '';
             document.getElementById('designerGlassworks').value = d ? (d.glassworks || '') : '';
             document.getElementById('designerBioSk').value = d ? (d.bio_sk || '') : '';
@@ -2457,6 +2470,7 @@
             const orig = document.getElementById('designerOrigName').value.trim();
             const entry = {
                 name: document.getElementById('designerName').value.trim(),
+                photo: document.getElementById('designerPhoto').value.trim(),
                 years: document.getElementById('designerYears').value.trim(),
                 glassworks: document.getElementById('designerGlassworks').value.trim(),
                 bio_sk: document.getElementById('designerBioSk').value.trim(),
