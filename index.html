@@ -257,11 +257,21 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-gold font-medium mb-1">Vzor (kód) *</label>
-                        <input type="text" id="newPattern" required placeholder="napr. 7629/25" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                        <input type="text" id="newPattern" required oninput="autoFillModelCodeFromPattern()" placeholder="napr. 7629/25" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                     </div>
                     <div>
                         <label class="block text-gold font-medium mb-1">Rok výroby</label>
                         <input type="text" id="newYear" placeholder="napr. 1976" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gold font-medium mb-1">Model (model_code)</label>
+                        <input type="text" id="newModelCode" oninput="this.dataset.manual='1'" placeholder="napr. 7117 (automaticky pred /)" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-gold font-medium mb-1">Veľkosť / štítok (size_label)</label>
+                        <input type="text" id="newSizeLabel" oninput="this.dataset.manual='1'" placeholder="napr. 25 cm alebo 20–20.5 cm" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1132,6 +1142,117 @@
             el.textContent = `${modelCount} ${t('recordsLabel')} • ${gwCount} ${t('glassworksCountLabel')} • ${uvCount} ${t('uvCountLabel')}`;
         }
 
+
+        function parsePatternMeta(pattern) {
+            const raw = (pattern || '').toString().trim();
+            if (!raw) return { modelCode: '', sizeLabel: '', heightHint: null };
+            const parts = raw.split('/');
+            const modelCode = (parts[0] || '').trim();
+            const sizePart = parts.slice(1).join('/').trim();
+            let heightHint = null;
+            if (sizePart) {
+                const m = sizePart.replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+                if (m) heightHint = parseFloat(m[1]);
+            }
+            return { modelCode, sizeLabel: sizePart, heightHint };
+        }
+
+        function computeItemModelMeta(item) {
+            const parsed = parsePatternMeta(item.pattern);
+            const modelCode = (item.model_code || '').toString().trim() || parsed.modelCode;
+            const sizeLabel = (item.size_label || '').toString().trim() || (parsed.sizeLabel ? `${parsed.sizeLabel} cm` : '');
+            const numericHeight = (typeof item.height_cm === 'number' && !Number.isNaN(item.height_cm))
+                ? item.height_cm
+                : parsed.heightHint;
+            const authorNorm = normalizeText(item.author || '');
+            const gwNorm = normalizeText(item.glassworks || '');
+            const modelNorm = normalizeText(modelCode);
+            const groupKey = modelNorm
+                ? `${authorNorm}|${gwNorm}|${modelNorm}`
+                : `__id__|${item.id || Math.random().toString(36).slice(2, 8)}`;
+            return { model_code: modelCode, size_label: sizeLabel, height_hint: parsed.heightHint, _sortHeight: numericHeight, groupKey };
+        }
+
+        function getGroupSortHeight(item) {
+            if (typeof item.height_cm === 'number' && !Number.isNaN(item.height_cm)) return item.height_cm;
+            if (typeof item._sortHeight === 'number' && !Number.isNaN(item._sortHeight)) return item._sortHeight;
+            return 9999;
+        }
+
+        function getModelSiblings(item) {
+            if (!item || !item.groupKey || String(item.groupKey).startsWith('__id__|')) return item ? [item] : [];
+            return (appData.items || [])
+                .filter(i => i.groupKey === item.groupKey)
+                .sort((a, b) => {
+                    const ha = getGroupSortHeight(a);
+                    const hb = getGroupSortHeight(b);
+                    if (ha !== hb) return ha - hb;
+                    return (getYearNumber(a.year) ?? 9999) - (getYearNumber(b.year) ?? 9999);
+                });
+        }
+
+        function groupAndSortItems(items, sortBy) {
+            const groupsMap = new Map();
+            for (const item of items) {
+                const gk = item.groupKey || `__id__|${item.id}`;
+                if (!groupsMap.has(gk)) groupsMap.set(gk, []);
+                groupsMap.get(gk).push(item);
+            }
+            const groups = Array.from(groupsMap.entries()).map(([key, list]) => {
+                // Sort variants inside each group by height ascending (fallback year)
+                const sorted = [...list].sort((a, b) => {
+                    const ha = getGroupSortHeight(a);
+                    const hb = getGroupSortHeight(b);
+                    if (sortBy === 'height-desc') {
+                        if (ha !== hb) return hb - ha;
+                    } else {
+                        if (ha !== hb) return ha - hb;
+                    }
+                    return (getYearNumber(a.year) ?? 9999) - (getYearNumber(b.year) ?? 9999);
+                });
+                const years = sorted.map(i => getYearNumber(i.year)).filter(y => y !== null);
+                const heights = sorted.map(i => getGroupSortHeight(i)).filter(h => h !== 9999);
+                return {
+                    key,
+                    items: sorted,
+                    lead: sorted[0],
+                    minYear: years.length ? Math.min(...years) : 9999,
+                    maxYear: years.length ? Math.max(...years) : 0,
+                    minHeight: heights.length ? Math.min(...heights) : 9999,
+                    maxHeight: heights.length ? Math.max(...heights) : -1
+                };
+            });
+
+            if (sortBy === 'author-surname') {
+                groups.sort((a, b) => {
+                    const c = getAuthorSurname(a.lead.author).localeCompare(getAuthorSurname(b.lead.author), 'sk');
+                    if (c !== 0) return c;
+                    return (a.lead.model_code || '').localeCompare(b.lead.model_code || '', 'sk', { numeric: true });
+                });
+            } else if (sortBy === 'year-asc') {
+                groups.sort((a, b) => a.minYear - b.minYear);
+            } else if (sortBy === 'year-desc') {
+                groups.sort((a, b) => b.maxYear - a.maxYear);
+            } else if (sortBy === 'height-asc') {
+                groups.sort((a, b) => a.minHeight - b.minHeight);
+            } else if (sortBy === 'height-desc') {
+                groups.sort((a, b) => b.maxHeight - a.maxHeight);
+            }
+            return groups;
+        }
+
+        function autoFillModelCodeFromPattern() {
+            const patEl = document.getElementById('newPattern');
+            const mcEl = document.getElementById('newModelCode');
+            const slEl = document.getElementById('newSizeLabel');
+            const hEl = document.getElementById('newHeightCm');
+            if (!patEl || !mcEl) return;
+            const parsed = parsePatternMeta(patEl.value);
+            if (!mcEl.dataset.manual) mcEl.value = parsed.modelCode;
+            if (slEl && !slEl.dataset.manual && parsed.sizeLabel) slEl.value = `${parsed.sizeLabel} cm`;
+            if (hEl && !hEl.value && parsed.heightHint !== null) hEl.value = parsed.heightHint;
+        }
+
         function sanitizeData(raw) {
             const safe = { categories: [], items: [], referenceCatalogues: [] };
             if (raw && Array.isArray(raw.categories)) safe.categories = raw.categories.filter(c => c && c.id);
@@ -1154,6 +1275,8 @@
                 safe.items = raw.items.map(item => ({
                     id: item.id || ('item-' + Math.random().toString(36).slice(2, 8)),
                     glassworks: item.glassworks || '', author: item.author || '', category: item.category || 'autori', pattern: item.pattern || '', year: item.year || '',
+                    model_code: (item.model_code || '').toString().trim(),
+                    size_label: (item.size_label || '').toString().trim(),
                     height_cm: (item.height_cm !== undefined && item.height_cm !== '' && item.height_cm !== null) ? Number(item.height_cm) : null,
                     shape: item.shape || '', color: item.color || '', uvReactive: Boolean(item.uvReactive), uvNote: item.uvNote || '', isNew: Boolean(item.isNew),
                     dimensions: item.dimensions || '', note: item.note || item.description || { sk: '', en: '', cs: '' },
@@ -1172,6 +1295,7 @@
                     })).filter(v => v.color || v.image) : []
                 }));
             }
+            safe.items = safe.items.map(it => ({ ...it, ...computeItemModelMeta(it) }));
             return safe;
         }
 
@@ -1663,11 +1787,19 @@
                 </div>
             `;
 
-            const cards = items.map(item => {
+            const groupedItems = groupAndSortItems(items, state.sortBy);
+            const orderedItems = groupedItems.flatMap(g => g.items);
+            const groupSizeByKey = {};
+            groupedItems.forEach(g => { groupSizeByKey[g.key] = g.items.length; });
+
+            const cards = orderedItems.map(item => {
                 const anyUv = itemHasAnyUv(item);
                 const isUvOn = Boolean(anyUv && state.uvModeByItem[item.id]);
                 const uvBadge = anyUv ? `<button type="button" onclick="event.stopPropagation(); toggleCardUv('${escapeHtml(item.id)}')" class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full border transition ${isUvOn ? 'bg-uv text-forest border-uv shadow' : 'bg-forest/85 text-uv border-uv/50 hover:bg-forest'}" title="${t('photoUv')}">UV</button>` : '';
-                const variantBadge = hasVariants(item) ? `<span class="absolute bottom-2.5 left-2.5 bg-forest/90 text-gold border border-gold/40 text-[10px] font-bold px-2 py-0.5 rounded-full shadow">${item.variants.length} ${t('variantsCount')}</span>` : '';
+                const siblingCount = groupSizeByKey[item.groupKey] || 1;
+                const innerVarCount = hasVariants(item) ? item.variants.length : 0;
+                const totalOtherCount = (siblingCount > 1 ? siblingCount - 1 : 0) + innerVarCount;
+                const variantBadge = totalOtherCount > 0 ? `<span class="absolute bottom-2.5 left-2.5 bg-forest/90 text-gold border border-gold/40 text-[10px] font-bold px-2 py-0.5 rounded-full shadow">${siblingCount > 1 ? siblingCount + ' var.' : innerVarCount + ' ' + t('variantsCount')}</span>` : '';
                 const heightRange = getItemHeightRange(item);
                 return `<div class="bg-forest-light border ${state.compareIds.includes(item.id) ? 'border-gold' : 'border-forest-hover'} rounded-2xl overflow-hidden shadow-lg flex flex-col"><div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer aspect-square bg-forest overflow-hidden flex items-center justify-center relative"><img src="${escapeHtml(getCardActiveImage(item))}" onerror="this.onerror=null;this.src='${isUvOn ? FALLBACK_UV_SVG : FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" loading="lazy" class="w-full h-full object-contain">${uvBadge}${variantBadge}</div><div class="p-3.5 flex-1 flex flex-col justify-between gap-2"><div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer"><p class="text-[10px] text-cream/60 truncate">${escapeHtml(item.glassworks)}${item.year ? ' • ' + escapeHtml(item.year) : ''}${heightRange ? ' • ' + escapeHtml(heightRange) : ''}</p><h3 class="font-display text-lg text-gold truncate">${escapeHtml(item.author)}</h3><p class="text-xs text-cream/85 truncate">${t('pattern')}: ${escapeHtml(item.pattern)}</p></div><div class="flex items-center justify-between pt-2 border-t border-forest/60"><label class="inline-flex items-center gap-1.5 text-[11px] text-cream/80 cursor-pointer"><input type="checkbox" ${state.compareIds.includes(item.id) ? 'checked' : ''} onchange="toggleCompare('${escapeHtml(item.id)}')" class="accent-gold w-3.5 h-3.5 rounded"><span>${t('compare')}</span></label><button onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="text-[11px] font-semibold text-gold hover:underline">${t('detail')} &gt;</button></div></div></div>`;
             }).join('');
@@ -1798,6 +1930,33 @@
                             ${displayUvReactive && displayUvNote ? `<p class="text-xs text-uv bg-forest-light border border-uv/30 rounded-xl px-3 py-2 inline-block"><strong>${t('uvReactionLabel')}:</strong> ${escapeHtml(displayUvNote)}</p>` : ''}
                             ${tr(item.note) ? `<p class="text-sm text-cream/80 leading-relaxed">${escapeHtml(tr(item.note))}</p>` : ''}
                             ${linkedPages.length ? `<div class="pt-3 border-t border-forest-light space-y-2"><p class="text-xs uppercase tracking-widest text-gold">${t('viewInReferencePage')}</p>${linkedPages.map(({ catalog, page }) => `<button onclick="navigate('refPage', { selectedRefCatalogId: '${escapeHtml(catalog.id)}', selectedRefPageId: '${escapeHtml(page.id)}' })" class="block bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-semibold px-3.5 py-2 rounded-full transition">${escapeHtml(catalog.title)}${page.pageNumber ? ' – ' + escapeHtml(page.pageNumber) : ''}</button>`).join('')}</div>` : ''}
+                            ${(() => {
+                                const siblings = getModelSiblings(item);
+                                if (siblings.length <= 1) return '';
+                                const modelLabel = item.model_code || (item.pattern || '').split('/')[0] || '';
+                                return `
+                                <div class="pt-4 border-t border-forest-light space-y-3">
+                                    <p class="text-xs uppercase tracking-widest text-gold font-semibold">Varianty modelu ${escapeHtml(modelLabel)} (${siblings.length})</p>
+                                    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2.5">
+                                        ${siblings.map(sib => {
+                                            const isCur = sib.id === item.id;
+                                            const sibSize = sib.size_label || (typeof sib.height_cm === 'number' ? sib.height_cm + ' cm' : (sib.pattern || '—'));
+                                            const sibColor = translateColorName(sib.color || '');
+                                            return `
+                                            <button type="button" onclick="navigate('detail', { selectedItemId: '${escapeHtml(sib.id)}' })" class="group text-left rounded-2xl overflow-hidden bg-forest border-2 transition ${isCur ? 'border-gold ring-2 ring-gold/40' : 'border-forest-hover hover:border-gold/50'}">
+                                                <div class="variant-thumb relative">
+                                                    <img src="${escapeHtml(getItemImage(sib))}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(sib.pattern || sibSize)}" loading="lazy" class="group-hover:scale-105 transition duration-300">
+                                                    ${itemHasAnyUv(sib) ? `<span class="absolute top-1.5 right-1.5 bg-uv text-forest text-[9px] font-bold px-1.5 py-0.5 rounded-full">UV</span>` : ''}
+                                                </div>
+                                                <div class="px-2 py-1.5 bg-forest-light/80">
+                                                    <p class="text-[11px] font-semibold truncate ${isCur ? 'text-gold' : 'text-cream'}">${escapeHtml(sibSize)}</p>
+                                                    <p class="text-[10px] text-cream/65 truncate">${escapeHtml([sib.year, sibColor].filter(Boolean).join(' • ') || sib.pattern || '')}</p>
+                                                </div>
+                                            </button>`;
+                                        }).join('')}
+                                    </div>
+                                </div>`;
+                            })()}
                         </div>
                         <div class="lg:col-span-7">
                             <div onclick="openLightbox('${escapeHtml(activeSrc)}', '${escapeHtml(item.author)}${displayColor ? ' – ' + escapeHtml(displayColor) : ''}')" class="cursor-zoom-in bg-forest-light/40 border border-forest-hover rounded-3xl p-4 sm:p-6 flex items-center justify-center">
@@ -1971,6 +2130,10 @@
             document.getElementById('editItemId').value = '';
             document.getElementById('addModalTitle').textContent = t('addItem');
             document.getElementById('newIsNew').checked = true;
+            const mcEl = document.getElementById('newModelCode');
+            const slEl = document.getElementById('newSizeLabel');
+            if (mcEl) { mcEl.value = ''; delete mcEl.dataset.manual; }
+            if (slEl) { slEl.value = ''; delete slEl.dataset.manual; }
             document.getElementById('variantsContainer').innerHTML = '';
             populateCategorySelect('autori');
             populateGlassworksDatalist();
@@ -1980,6 +2143,10 @@
             if (!isAdmin) return; const item = (appData.items || []).find(i => i.id === id); if (!item) return;
             document.getElementById('editItemId').value = item.id; document.getElementById('addModalTitle').textContent = t('editItem');
             document.getElementById('newGlassworks').value = item.glassworks || ''; document.getElementById('newAuthor').value = item.author || ''; document.getElementById('newPattern').value = item.pattern || '';
+            const mcEdit = document.getElementById('newModelCode');
+            const slEdit = document.getElementById('newSizeLabel');
+            if (mcEdit) { mcEdit.value = item.model_code || ''; mcEdit.dataset.manual = item.model_code ? '1' : ''; }
+            if (slEdit) { slEdit.value = item.size_label || ''; slEdit.dataset.manual = item.size_label ? '1' : ''; }
             document.getElementById('newYear').value = item.year || ''; document.getElementById('newHeightCm').value = item.height_cm ?? ''; document.getElementById('newShape').value = item.shape || '';
             document.getElementById('newColor').value = item.color || ''; document.getElementById('newUvReactive').checked = Boolean(item.uvReactive); document.getElementById('newIsNew').checked = Boolean(item.isNew);
             document.getElementById('newUvNote').value = item.uvNote || ''; populateCategorySelect(item.category || 'autori'); populateGlassworksDatalist();
@@ -2006,6 +2173,8 @@
                 glassworks: document.getElementById('newGlassworks').value.trim(),
                 author: document.getElementById('newAuthor').value.trim(),
                 pattern: document.getElementById('newPattern').value.trim(),
+                model_code: (document.getElementById('newModelCode')?.value || '').trim(),
+                size_label: (document.getElementById('newSizeLabel')?.value || '').trim(),
                 year: document.getElementById('newYear').value.trim(),
                 height_cm: document.getElementById('newHeightCm').value.trim() !== '' ? Number(document.getElementById('newHeightCm').value.trim()) : null,
                 shape: document.getElementById('newShape').value.trim(),
@@ -2026,11 +2195,11 @@
             };
             if (editId) {
                 const idx = appData.items.findIndex(i => i.id === editId);
-                if (idx !== -1) { appData.items[idx] = { ...appData.items[idx], ...payload }; saveLocalData(); closeAddModal(); showToast('Zmeny uložené.'); render(); }
+                if (idx !== -1) { const merged = { ...appData.items[idx], ...payload }; appData.items[idx] = { ...merged, ...computeItemModelMeta(merged) }; saveLocalData(); closeAddModal(); showToast('Zmeny uložené.'); render(); }
                 return;
             }
             const slug = normalizeText(`${payload.author}-${payload.pattern}`).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('item-' + Date.now());
-            const newItem = { id: appData.items.some(i => i.id === slug) ? `${slug}-${Date.now().toString().slice(-4)}` : slug, ...payload };
+            const rawNew = { id: appData.items.some(i => i.id === slug) ? `${slug}-${Date.now().toString().slice(-4)}` : slug, ...payload }; const newItem = { ...rawNew, ...computeItemModelMeta(rawNew) };
             appData.items.unshift(newItem); saveLocalData(); closeAddModal(); showToast('Kus pridaný.'); navigate('detail', { selectedItemId: newItem.id });
         }
 
