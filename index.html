@@ -681,7 +681,10 @@
                 filterVariantsAll: 'Všetky',
                 filterVariantsUv: 'Len UV',
                 mainPhoto: 'Hlavná',
-                backToMainPhoto: 'Späť na hlavnú'
+                backToMainPhoto: 'Späť na hlavnú',
+                colorsFew: 'farby',
+                colorsMany: 'farieb',
+                modelVariantsTitle: 'Varianty modelu'
             },
             en: {
                 adminBanner: 'Admin mode is active – changes are saved locally. To publish on GitHub, use “Export data.json” in the footer.',
@@ -793,7 +796,10 @@
                 filterVariantsAll: 'All',
                 filterVariantsUv: 'UV only',
                 mainPhoto: 'Main',
-                backToMainPhoto: 'Back to main'
+                backToMainPhoto: 'Back to main',
+                colorsFew: 'colors',
+                colorsMany: 'colors',
+                modelVariantsTitle: 'Model variants'
             },
             cs: {
                 adminBanner: 'Admin režim je aktivní – změny se ukládají lokálně. Pro zveřejnění na GitHubu použij v patičce „Exportovat data.json“.',
@@ -905,7 +911,10 @@
                 filterVariantsAll: 'Všechny',
                 filterVariantsUv: 'Jen UV',
                 mainPhoto: 'Hlavní',
-                backToMainPhoto: 'Zpět na hlavní'
+                backToMainPhoto: 'Zpět na hlavní',
+                colorsFew: 'barvy',
+                colorsMany: 'barev',
+                modelVariantsTitle: 'Varianty modelu'
             }
         };
 
@@ -1818,7 +1827,7 @@
                 }
                 const uniqueColors = colorSet.size;
                 const badgeText = uniqueColors > 1
-                    ? `${uniqueColors} ${uniqueColors < 5 ? 'farby' : 'farieb'}`
+                    ? `${uniqueColors} ${uniqueColors < 5 ? t('colorsFew') : t('colorsMany')}`
                     : '';
                 const variantBadge = (innerVarCount > 0 && badgeText) ? `<span class="absolute bottom-2.5 left-2.5 bg-forest/90 text-gold border border-gold/40 text-[10px] font-bold px-2 py-0.5 rounded-full shadow">${badgeText}</span>` : '';
                 const heightRange = getItemHeightRange(item);
@@ -1957,7 +1966,7 @@
                                 const modelLabel = item.model_code || (item.pattern || '').split('/')[0] || '';
                                 return `
                                 <div class="pt-4 border-t border-forest-light space-y-3">
-                                    <p class="text-xs uppercase tracking-widest text-gold font-semibold">Varianty modelu ${escapeHtml(modelLabel)} (${siblings.length})</p>
+                                    <p class="text-xs uppercase tracking-widest text-gold font-semibold">${t('modelVariantsTitle')} ${escapeHtml(modelLabel)} (${siblings.length})</p>
                                     <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2.5">
                                         ${siblings.map(sib => {
                                             const isCur = sib.id === item.id;
