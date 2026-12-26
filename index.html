@@ -554,6 +554,7 @@
                 heroDesc: 'Všeobecný porovnávací archív tvarov, rozmerov, vzorov a sklární. Over si, čo máš doma – vyfiltruj podľa dekády, výšky či UV reakcie a porovnaj si vlastnú fotku priamo na stránke.',
                 browseCatalog: 'Prehliadať katalóg',
                 categories: 'Kategórie',
+                periodCatalogues: 'Dobové katalógy',
                 recordsLabel: 'modelov',
                 glassworksCountLabel: 'sklární',
                 uvCountLabel: 'UV reaktívnych',
@@ -665,6 +666,7 @@
                 heroDesc: 'A public reference archive of shapes, dimensions, pattern numbers, and glassworks. Filter by decade, height, or UV fluorescence and compare your own photo directly on the page.',
                 browseCatalog: 'Browse catalogue',
                 categories: 'Categories',
+                periodCatalogues: 'Period Catalogues',
                 recordsLabel: 'models',
                 glassworksCountLabel: 'glassworks',
                 uvCountLabel: 'UV reactive',
@@ -776,6 +778,7 @@
                 heroDesc: 'Všeobecný srovnávací archiv tvarů, rozměrů, vzorů a skláren. Ověř si, co máš doma – vyfiltruj podle dekády, výšky či UV reakce a porovnej si vlastní fotku přímo na stránce.',
                 browseCatalog: 'Procházet katalog',
                 categories: 'Kategorie',
+                periodCatalogues: 'Dobové katalogy',
                 recordsLabel: 'modelů',
                 glassworksCountLabel: 'skláren',
                 uvCountLabel: 'UV reaktivních',
@@ -1217,6 +1220,7 @@
         }
 
         function navigate(view, opts = {}) {
+            if (view === 'categories') view = 'hero';
             state.view = view;
             if (opts.filterType !== undefined) state.filterType = opts.filterType;
             if (opts.filterValue !== undefined) state.filterValue = opts.filterValue;
@@ -1315,7 +1319,7 @@
         function render() {
             const app = document.getElementById('appContent'); if (!app) return;
             if (state.view !== 'hero') stopHeroCarousel();
-            const views = { hero: renderHero, categories: renderCategories, glassworks: renderGlassworks, authors: renderAuthors, references: renderReferences, refCatalog: renderRefCatalog, refPage: renderRefPage, list: renderList, detail: renderDetail, compare: renderCompare };
+            const views = { hero: renderHero, glassworks: renderGlassworks, authors: renderAuthors, references: renderReferences, refCatalog: renderRefCatalog, refPage: renderRefPage, list: renderList, detail: renderDetail, compare: renderCompare };
             app.innerHTML = (views[state.view] || renderHero)();
             if (state.view === 'hero') startHeroCarousel();
             updateFooterStats();
@@ -1439,9 +1443,9 @@
                             <p class="text-gold font-semibold text-sm tracking-wide">${t('heroEyebrow')}</p>
                             <h1 class="font-display text-cream text-5xl sm:text-7xl lg:text-[5.25rem] leading-[0.96] tracking-tight">${t('heroTitle')}</h1>
                             <p class="text-cream/80 text-base max-w-xl leading-relaxed">${t('heroDesc')}</p>
-                            <div class="flex flex-wrap items-center gap-3 pt-1">
-                                <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="bg-gold hover:bg-gold-hover text-forest font-bold text-sm sm:text-base px-7 py-3 rounded-full transition shadow-lg">${t('browseCatalog')}</button>
-                                <button onclick="navigate('categories')" class="bg-forest-light hover:bg-forest-hover text-cream font-semibold text-sm sm:text-base px-7 py-3 rounded-full border border-forest-hover transition">${t('categories')}</button>
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
+                                <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="bg-gold hover:bg-gold-hover text-forest font-bold text-base sm:text-lg px-8 py-4 rounded-full transition shadow-xl ring-2 ring-gold/40 hover:scale-[1.02]">${t('browseCatalog')}</button>
+                                <button onclick="navigate('references')" class="bg-cream hover:bg-cream-hover text-forest font-bold text-base sm:text-lg px-8 py-4 rounded-full transition shadow-xl ring-2 ring-cream/30 hover:scale-[1.02]">${t('periodCatalogues')}</button>
                             </div>
                             <div class="flex flex-wrap items-center gap-2.5 pt-1 text-xs sm:text-sm text-cream/75">
                                 <span class="bg-forest-light/90 border border-forest-hover rounded-full px-3.5 py-1.5"><strong class="text-gold">${modelCount}</strong> ${t('recordsLabel')}</span>
@@ -1455,28 +1459,16 @@
             `;
         }
 
-        function renderCategories() {
-            const cards = (appData.categories || []).map(cat => {
-                let clickAction = `navigate('list', { filterType: 'category', filterValue: '${escapeHtml(cat.id)}' })`;
-                if (cat.id === 'sklarne') clickAction = `navigate('glassworks')`;
-                else if (cat.id === 'autori') clickAction = `navigate('authors')`;
-                else if (cat.id === 'referencie') clickAction = `navigate('references')`;
-                const delBtn = (isAdmin && !cat.system) ? `<button onclick="event.stopPropagation(); confirmDeleteCategory('${escapeHtml(cat.id)}')" class="mt-4 text-xs font-sans font-semibold text-red-700 hover:text-red-900 underline">${t('deleteCategory')}</button>` : '';
-                return `<div onclick="${clickAction}" class="cursor-pointer bg-cream hover:bg-cream-hover text-forest font-display text-3xl sm:text-4xl rounded-3xl py-14 px-8 shadow-xl transition hover:-translate-y-1 flex flex-col items-center justify-center text-center"><span>${escapeHtml(tr(cat.name))}</span>${delBtn}</div>`;
-            }).join('');
-            return `<section class="fade-in py-6 sm:py-12"><div class="flex flex-wrap items-center justify-between gap-4 mb-8"><div><button onclick="navigate('hero')" class="text-gold hover:text-gold-hover font-medium text-sm mb-3">&lt; ${t('backHome')}</button><h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide">${t('categories')}</h2></div>${isAdmin ? `<button onclick="openCategoryModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">${t('addCategory')}</button>` : ''}</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">${cards}</div></section>`;
-        }
-
         function renderGlassworks() {
             const list = Array.from(new Set([...(appData.glassworks || []), ...(appData.items || []).map(i => i.glassworks).filter(Boolean)]));
             const buttons = list.map(gw => `<button onclick="navigate('list', { filterType: 'glassworks', filterValue: '${escapeHtml(gw)}' })" class="bg-forest-light hover:bg-forest-hover text-cream font-semibold px-6 py-4 rounded-full border border-forest-hover hover:border-gold/50 transition flex items-center justify-between gap-4"><span>${escapeHtml(gw)}</span><span class="text-xs text-gold bg-forest px-2.5 py-0.5 rounded-full">${(appData.items || []).filter(i => i.glassworks === gw).length}</span></button>`).join('');
-            return `<section class="fade-in py-6"><div class="flex flex-wrap items-center justify-between gap-4 mb-8"><div><button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm mb-3">&lt; ${t('backCategories')}</button><h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide">${t('glassworks')}</h2></div>${isAdmin ? `<button onclick="openGlassworksModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">${t('addGlassworks')}</button>` : ''}</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">${buttons}</div></section>`;
+            return `<section class="fade-in py-6"><div class="flex flex-wrap items-center justify-between gap-4 mb-8"><div><button onclick="navigate('hero')" class="text-gold hover:text-gold-hover font-medium text-sm mb-3">&lt; ${t('backHome')}</button><h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide">${t('glassworks')}</h2></div>${isAdmin ? `<button onclick="openGlassworksModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">${t('addGlassworks')}</button>` : ''}</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">${buttons}</div></section>`;
         }
 
         function renderAuthors() {
             const list = Array.from(new Set((appData.items || []).map(i => i.author).filter(Boolean))).sort((a, b) => getAuthorSurname(a).localeCompare(getAuthorSurname(b), 'sk'));
             const buttons = list.map(author => `<button onclick="navigate('list', { filterType: 'author', filterValue: '${escapeHtml(author)}' })" class="bg-forest-light hover:bg-forest-hover text-cream font-semibold px-6 py-4 rounded-full border border-forest-hover hover:border-gold/50 transition flex items-center justify-between gap-4"><span>${escapeHtml(author)}</span><span class="text-xs text-gold bg-forest px-2.5 py-0.5 rounded-full">${(appData.items || []).filter(i => i.author === author).length}</span></button>`).join('');
-            return `<section class="fade-in py-6"><button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm mb-4">&lt; ${t('backCategories')}</button><h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide mb-8">${t('authors')}</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">${buttons}</div></section>`;
+            return `<section class="fade-in py-6"><button onclick="navigate('hero')" class="text-gold hover:text-gold-hover font-medium text-sm mb-4">&lt; ${t('backHome')}</button><h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide mb-8">${t('authors')}</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">${buttons}</div></section>`;
         }
 
         function renderReferences() {
@@ -1487,7 +1479,7 @@
                 const adminActions = isAdmin ? `<div onclick="event.stopPropagation();" class="flex items-center gap-2 pt-2 border-t border-forest/70 text-[11px]"><button onclick="openRefCatalogModal('${escapeHtml(cat.id)}')" class="text-gold hover:underline">${t('editRefCatalog')}</button><button onclick="confirmDeleteRefCatalog('${escapeHtml(cat.id)}')" class="text-red-300 hover:underline ml-auto">${t('deleteRefCatalog')}</button></div>` : '';
                 return `<div onclick="navigate('refCatalog', { selectedRefCatalogId: '${escapeHtml(cat.id)}' })" class="cursor-pointer bg-forest-light border border-forest-hover hover:border-gold/60 rounded-3xl overflow-hidden shadow-xl flex flex-col transition hover:-translate-y-1"><div class="aspect-[4/4.5] bg-forest overflow-hidden flex items-center justify-center relative border-b border-forest-hover"><img src="${escapeHtml(coverSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_REF_SVG}';" alt="${escapeHtml(cat.title)}" loading="lazy" class="w-full h-full object-contain p-3"><span class="absolute top-3 right-3 bg-gold text-forest text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">${pageCount} ${t('pagesCount')}</span></div><div class="p-4 flex-1 flex flex-col justify-between gap-2"><div><p class="text-[11px] text-cream/60">${escapeHtml(cat.glassworks || '')}${cat.year ? ' • ' + escapeHtml(cat.year) : ''}</p><h3 class="font-display text-xl text-gold tracking-wide leading-tight mt-0.5">${escapeHtml(cat.title)}</h3>${cat.note ? `<p class="text-xs text-cream/75 mt-1.5">${escapeHtml(cat.note)}</p>` : ''}</div>${adminActions}</div></div>`;
             }).join('');
-            return `<section class="fade-in py-6 pb-20"><div class="flex flex-wrap items-center justify-between gap-4 mb-8"><div><button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm mb-3">&lt; ${t('backCategories')}</button><h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide">${t('references')}</h2></div>${isAdmin ? `<button onclick="openRefCatalogModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">${t('addRefCatalog')}</button>` : ''}</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${cards}</div></section>`;
+            return `<section class="fade-in py-6 pb-20"><div class="flex flex-wrap items-center justify-between gap-4 mb-8"><div><button onclick="navigate('hero')" class="text-gold hover:text-gold-hover font-medium text-sm mb-3">&lt; ${t('backHome')}</button><h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide">${t('references')}</h2></div>${isAdmin ? `<button onclick="openRefCatalogModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">${t('addRefCatalog')}</button>` : ''}</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${cards}</div></section>`;
         }
 
         function renderRefCatalog() {
@@ -1678,7 +1670,7 @@
 
             const emptyState = `<div class="col-span-full bg-forest-light/50 border border-forest-hover rounded-3xl p-10 text-center space-y-4"><p class="text-cream/80 text-sm sm:text-base">${t('noResults')}</p><button onclick="resetAllFilters()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-6 py-2.5 rounded-full transition">${t('showAll')}</button></div>`;
 
-            return `<section class="fade-in py-4 pb-20"><div class="flex flex-wrap items-center justify-between gap-4 mb-6"><div><button onclick="navigate('categories')" class="text-gold hover:text-gold-hover font-medium text-sm mb-2">&lt; ${t('backCategories')}</button><h2 class="font-display text-3xl sm:text-5xl text-gold tracking-wide">${heading}</h2></div><div class="flex items-center gap-3"><span class="text-xs text-cream/60 font-medium">${items.length} / ${allItems.length}</span>${isAdmin ? `<button onclick="openAddModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">+ ${t('addItem')}</button>` : ''}</div></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">${leftSidebar}<div class="lg:col-span-9">${filterPanel}<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${cards || emptyState}</div></div></div></section>`;
+            return `<section class="fade-in py-4 pb-20"><div class="flex flex-wrap items-center justify-between gap-4 mb-6"><div><button onclick="navigate('hero')" class="text-gold hover:text-gold-hover font-medium text-sm mb-2">&lt; ${t('backHome')}</button><h2 class="font-display text-3xl sm:text-5xl text-gold tracking-wide">${heading}</h2></div><div class="flex items-center gap-3"><span class="text-xs text-cream/60 font-medium">${items.length} / ${allItems.length}</span>${isAdmin ? `<button onclick="openAddModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition">+ ${t('addItem')}</button>` : ''}</div></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">${leftSidebar}<div class="lg:col-span-9">${filterPanel}<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${cards || emptyState}</div></div></div></section>`;
         }
 
         function renderDetail() {
