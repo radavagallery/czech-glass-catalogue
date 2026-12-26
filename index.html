@@ -572,7 +572,7 @@
 
         const i18n = {
             sk: {
-                adminBanner: 'Admin režim je aktívny – zmeny sa ukladajú lokálne. Pre zverejnenie na GitHube použi v pätičke „Exportovať data.json“.',
+                designersBtn: 'Dizajnéri', designersTitle: 'Dizajnéri', addDesigner: '+ Pridať dizajnéra', editDesigner: 'Upraviť dizajnéra', deleteDesigner: 'Odstrániť dizajnéra', backDesigners: 'Späť na dizajnérov', noDesigners: 'Zatiaľ nie sú pridaní žiadni dizajnéri.', designerWorks: 'Diela v katalógu', yearsLabel: 'Roky', saveDesigner: 'Uložiť dizajnéra', designerNameLabel: 'Meno dizajnéra', bioSkLabel: 'Biografia (SK)', bioEnLabel: 'Biografia (EN)', bioCsLabel: 'Biografia (CS)',                 adminBanner: 'Admin režim je aktívny – zmeny sa ukladajú lokálne. Pre zverejnenie na GitHube použi v pätičke „Exportovať data.json“.',
                 searchPlaceholder: 'Hľadať autora, skláreň, vzor, tvar, farbu...',
                 addItem: 'Pridať kus',
                 heroEyebrow: 'Glass Atlas — Katalóg československého skla',
@@ -687,7 +687,7 @@
                 modelVariantsTitle: 'Varianty modelu'
             },
             en: {
-                adminBanner: 'Admin mode is active – changes are saved locally. To publish on GitHub, use “Export data.json” in the footer.',
+                designersBtn: 'Designers', designersTitle: 'Designers', addDesigner: '+ Add designer', editDesigner: 'Edit designer', deleteDesigner: 'Delete designer', backDesigners: 'Back to designers', noDesigners: 'No designers added yet.', designerWorks: 'Works in catalogue', yearsLabel: 'Years', saveDesigner: 'Save designer', designerNameLabel: 'Designer name', bioSkLabel: 'Biography (SK)', bioEnLabel: 'Biography (EN)', bioCsLabel: 'Biography (CS)',                 adminBanner: 'Admin mode is active – changes are saved locally. To publish on GitHub, use “Export data.json” in the footer.',
                 searchPlaceholder: 'Search designer, glassworks, pattern, shape, color...',
                 addItem: 'Add piece',
                 heroEyebrow: 'Glass Atlas — Czechoslovak Glass Catalogue',
@@ -802,7 +802,7 @@
                 modelVariantsTitle: 'Model variants'
             },
             cs: {
-                adminBanner: 'Admin režim je aktivní – změny se ukládají lokálně. Pro zveřejnění na GitHubu použij v patičce „Exportovat data.json“.',
+                designersBtn: 'Designéři', designersTitle: 'Designéři', addDesigner: '+ Přidat designéra', editDesigner: 'Upravit designéra', deleteDesigner: 'Odstranit designéra', backDesigners: 'Zpět na designéry', noDesigners: 'Zatím nejsou přidáni žádní designéři.', designerWorks: 'Díla v katalogu', yearsLabel: 'Roky', saveDesigner: 'Uložit designéra', designerNameLabel: 'Jméno designéra', bioSkLabel: 'Biografie (SK)', bioEnLabel: 'Biografie (EN)', bioCsLabel: 'Biografie (CS)',                 adminBanner: 'Admin režim je aktivní – změny se ukládají lokálně. Pro zveřejnění na GitHubu použij v patičce „Exportovat data.json“.',
                 searchPlaceholder: 'Hledat autora, sklárnu, vzor, tvar, barvu...',
                 addItem: 'Přidat kus',
                 heroEyebrow: 'Glass Atlas — Katalog československého skla',
@@ -1044,6 +1044,7 @@
         const FALLBACK_REF_SVG = createGlassSvg('REF', 'Katalógový sken', '#d4a34b', '#5a4116');
 
         const defaultData = {
+            designers: [],
             glassworks: ['Škrdlovice', 'Chřibská', 'Mstišov', 'Exbor', 'Egermann', 'Železný Brod', 'Moser'],
             categories: [
                 { id: 'sklarne', system: true, name: { sk: 'Sklárne', en: 'Glassworks', cs: 'Sklárny' } },
@@ -1275,7 +1276,15 @@
         }
 
         function sanitizeData(raw) {
-            const safe = { categories: [], items: [], referenceCatalogues: [] };
+            const safe = { categories: [], items: [], referenceCatalogues: [], designers: [] };
+            safe.designers = (raw && Array.isArray(raw.designers)) ? raw.designers.map(d => ({
+                name: (d.name || '').trim(),
+                years: (d.years || '').trim(),
+                glassworks: (d.glassworks || '').trim(),
+                bio_sk: (d.bio_sk || '').trim(),
+                bio_en: (d.bio_en || '').trim(),
+                bio_cs: (d.bio_cs || '').trim()
+            })).filter(d => d.name) : [];
             if (raw && Array.isArray(raw.categories)) safe.categories = raw.categories.filter(c => c && c.id);
             const defaultGw = ['Škrdlovice', 'Chřibská', 'Mstišov', 'Exbor', 'Egermann', 'Železný Brod', 'Moser'];
             safe.glassworks = (raw && Array.isArray(raw.glassworks)) ? Array.from(new Set(raw.glassworks.map(g => (g || '').trim()).filter(Boolean))) : [...defaultGw];
@@ -1468,7 +1477,7 @@
         function render() {
             const app = document.getElementById('appContent'); if (!app) return;
             if (state.view !== 'hero') stopHeroCarousel();
-            const views = { hero: renderHero, glassworks: renderGlassworks, authors: renderAuthors, references: renderReferences, refCatalog: renderRefCatalog, refPage: renderRefPage, list: renderList, detail: renderDetail, compare: renderCompare };
+            const views = { hero: renderHero, glassworks: renderGlassworks, authors: renderAuthors, designerDetail: renderDesignerDetail, references: renderReferences, refCatalog: renderRefCatalog, refPage: renderRefPage, list: renderList, detail: renderDetail, compare: renderCompare };
             app.innerHTML = (views[state.view] || renderHero)();
             if (state.view === 'hero') startHeroCarousel();
             updateFooterStats();
@@ -1615,9 +1624,61 @@
         }
 
         function renderAuthors() {
-            const list = Array.from(new Set((appData.items || []).map(i => i.author).filter(Boolean))).sort((a, b) => getAuthorSurname(a).localeCompare(getAuthorSurname(b), 'sk'));
-            const buttons = list.map(author => `<button onclick="navigate('list', { filterType: 'author', filterValue: '${escapeHtml(author)}' })" class="bg-forest-light hover:bg-forest-hover text-cream font-semibold px-6 py-4 rounded-full border border-forest-hover hover:border-gold/50 transition flex items-center justify-between gap-4"><span>${escapeHtml(author)}</span><span class="text-xs text-gold bg-forest px-2.5 py-0.5 rounded-full">${(appData.items || []).filter(i => i.author === author).length}</span></button>`).join('');
-            return `<section class="fade-in py-6"><button onclick="navigate('hero')" class="inline-flex items-center gap-2 bg-forest-light hover:bg-forest-hover text-gold hover:text-gold-hover border border-gold/50 hover:border-gold font-semibold text-sm sm:text-base px-5 py-2.5 rounded-full transition shadow-md mb-4">&larr; ${t('backHome')}</button><h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide mb-8">${t('authors')}</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">${buttons}</div></section>`;
+            const profileNames = (appData.designers || []).map(d => d.name);
+            const itemAuthors = (appData.items || []).map(i => i.author).filter(Boolean);
+            const list = Array.from(new Set([...profileNames, ...itemAuthors]))
+                .sort((a, b) => getAuthorSurname(a).localeCompare(getAuthorSurname(b), 'sk'));
+            const cards = list.map(author => {
+                const profile = (appData.designers || []).find(d => d.name === author);
+                const count = (appData.items || []).filter(i => i.author === author).length;
+                return `<div onclick="navigate('designerDetail', { selectedDesignerName: '${escapeHtml(author).replace(/'/g, "\'")}' })" class="cursor-pointer bg-forest-light hover:bg-forest-hover text-cream p-5 rounded-2xl border border-forest-hover hover:border-gold/50 transition flex flex-col justify-between gap-2">
+                    <div>
+                        <h3 class="font-display text-xl text-gold">${escapeHtml(author)}</h3>
+                        ${profile && profile.years ? `<p class="text-xs text-cream/65">${escapeHtml(profile.years)}</p>` : ''}
+                        ${profile && profile.glassworks ? `<p class="text-xs text-cream/75 mt-1">${escapeHtml(profile.glassworks)}</p>` : ''}
+                    </div>
+                    <span class="text-xs text-gold bg-forest px-2.5 py-0.5 rounded-full self-start">${count}</span>
+                </div>`;
+            }).join('');
+            return `<section class="fade-in py-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                    <div>
+                        <button onclick="navigate('hero')" class="inline-flex items-center gap-2 bg-forest-light hover:bg-forest-hover text-gold hover:text-gold-hover border border-gold/50 hover:border-gold font-semibold text-sm sm:text-base px-5 py-2.5 rounded-full transition shadow-md mb-4">&larr; ${t('backHome')}</button>
+                        <h2 class="font-display text-4xl sm:text-5xl text-gold tracking-wide">${t('designersTitle')}</h2>
+                    </div>
+                    ${isAdmin ? `<button onclick="openDesignerModal()" class="bg-gold hover:bg-gold-hover text-forest font-semibold text-sm px-5 py-2.5 rounded-full transition shadow-md">${t('addDesigner')}</button>` : ''}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards || `<p class="text-cream/70">${t('noDesigners')}</p>`}</div>
+            </section>`;
+        }
+
+        function renderDesignerDetail() {
+            const name = state.selectedDesignerName || '';
+            const d = (appData.designers || []).find(x => x.name === name);
+            const works = (appData.items || []).filter(i => i.author === name);
+            const bio = d ? (currentLang === 'en' ? (d.bio_en || d.bio_sk) : currentLang === 'cs' ? (d.bio_cs || d.bio_sk) : d.bio_sk) : '';
+            const worksHtml = works.map(item => `
+                <div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer bg-forest-light border border-forest-hover hover:border-gold/60 rounded-2xl overflow-hidden shadow-lg flex flex-col transition">
+                    <div class="aspect-square bg-forest flex items-center justify-center"><img src="${escapeHtml(getCardActiveImage(item))}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" class="w-full h-full object-contain"></div>
+                    <div class="p-3.5"><p class="text-[10px] text-cream/60 truncate">${escapeHtml(item.glassworks)}</p><p class="text-xs text-cream/85 truncate">${t('pattern')}: ${escapeHtml(item.pattern)}</p></div>
+                </div>`).join('');
+            return `<section class="fade-in py-6 pb-20">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <button onclick="navigate('authors')" class="inline-flex items-center gap-2 bg-forest-light hover:bg-forest-hover text-gold border border-gold/50 font-semibold text-sm px-5 py-2.5 rounded-full transition">&larr; ${t('backDesigners')}</button>
+                    ${isAdmin ? `<div class="flex gap-2">
+                        <button onclick="openDesignerModal('${escapeHtml(name).replace(/'/g, "\'")}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/50 text-xs px-4 py-2 rounded-full transition">${t('editDesigner')}</button>
+                        ${d ? `<button onclick="deleteDesignerProfile('${escapeHtml(name).replace(/'/g, "\'")}')" class="bg-red-900/60 hover:bg-red-800 text-cream border border-red-500/40 text-xs px-4 py-2 rounded-full transition">${t('deleteDesigner')}</button>` : ''}
+                    </div>` : ''}
+                </div>
+                <div class="bg-forest-light/70 border border-forest-hover rounded-3xl p-6 mb-8 space-y-2">
+                    <h2 class="font-display text-3xl sm:text-5xl text-gold">${escapeHtml(name)}</h2>
+                    ${d && d.years ? `<p class="text-sm text-cream/80"><strong>${t('yearsLabel')}:</strong> ${escapeHtml(d.years)}</p>` : ''}
+                    ${d && d.glassworks ? `<p class="text-sm text-cream/80"><strong>${t('glassworks')}:</strong> ${escapeHtml(d.glassworks)}</p>` : ''}
+                    ${bio ? `<p class="text-sm text-cream/85 leading-relaxed pt-2 whitespace-pre-line">${escapeHtml(bio)}</p>` : ''}
+                </div>
+                <h3 class="font-display text-2xl text-gold mb-4">${t('designerWorks')} (${works.length})</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${worksHtml || `<p class="text-cream/70 col-span-full">—</p>`}</div>
+            </section>`;
         }
 
         function renderReferences() {
@@ -2324,5 +2385,98 @@
 
         window.addEventListener('DOMContentLoaded', () => { initApp(); initDraggableFloatingWidget(); });
     </script>
+
+    <!-- Designer Profile Admin Modal -->
+    <div id="designerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+        <div class="bg-forest border border-gold/40 rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="designerModalTitle" class="font-display text-2xl text-gold">Dizajnér</h3>
+                <button onclick="closeDesignerModal()" class="text-cream/70 hover:text-gold text-2xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="saveDesignerForm(event)" class="space-y-3">
+                <input type="hidden" id="designerOrigName">
+                <div>
+                    <label class="block text-xs text-cream/75 mb-1">Meno dizajnéra *</label>
+                    <input id="designerName" required class="w-full bg-forest-light border border-forest-hover rounded-xl px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-cream/75 mb-1">Roky (napr. 1931–2020)</label>
+                        <input id="designerYears" class="w-full bg-forest-light border border-forest-hover rounded-xl px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-cream/75 mb-1">Sklárne</label>
+                        <input id="designerGlassworks" class="w-full bg-forest-light border border-forest-hover rounded-xl px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-cream/75 mb-1">Biografia (SK)</label>
+                    <textarea id="designerBioSk" rows="3" class="w-full bg-forest-light border border-forest-hover rounded-xl px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs text-cream/75 mb-1">Biografia (EN)</label>
+                    <textarea id="designerBioEn" rows="2" class="w-full bg-forest-light border border-forest-hover rounded-xl px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs text-cream/75 mb-1">Biografia (CS)</label>
+                    <textarea id="designerBioCs" rows="2" class="w-full bg-forest-light border border-forest-hover rounded-xl px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeDesignerModal()" class="bg-forest-light text-cream/80 px-4 py-2 rounded-full text-sm">Zrušiť</button>
+                    <button type="submit" class="bg-gold hover:bg-gold-hover text-forest font-semibold px-5 py-2 rounded-full text-sm">Uložiť</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        function openDesignerModal(name = '') {
+            if (!Array.isArray(appData.designers)) appData.designers = [];
+            const d = name ? appData.designers.find(x => x.name === name) : null;
+            document.getElementById('designerModalTitle').textContent = d ? t('editDesigner') : t('addDesigner');
+            document.getElementById('designerOrigName').value = d ? d.name : '';
+            document.getElementById('designerName').value = d ? d.name : (name || '');
+            document.getElementById('designerYears').value = d ? (d.years || '') : '';
+            document.getElementById('designerGlassworks').value = d ? (d.glassworks || '') : '';
+            document.getElementById('designerBioSk').value = d ? (d.bio_sk || '') : '';
+            document.getElementById('designerBioEn').value = d ? (d.bio_en || '') : '';
+            document.getElementById('designerBioCs').value = d ? (d.bio_cs || '') : '';
+            const modal = document.getElementById('designerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeDesignerModal() {
+            const modal = document.getElementById('designerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function saveDesignerForm(e) {
+            e.preventDefault();
+            if (!Array.isArray(appData.designers)) appData.designers = [];
+            const orig = document.getElementById('designerOrigName').value.trim();
+            const entry = {
+                name: document.getElementById('designerName').value.trim(),
+                years: document.getElementById('designerYears').value.trim(),
+                glassworks: document.getElementById('designerGlassworks').value.trim(),
+                bio_sk: document.getElementById('designerBioSk').value.trim(),
+                bio_en: document.getElementById('designerBioEn').value.trim(),
+                bio_cs: document.getElementById('designerBioCs').value.trim()
+            };
+            if (!entry.name) return;
+            const idx = orig ? appData.designers.findIndex(x => x.name === orig) : appData.designers.findIndex(x => x.name === entry.name);
+            if (idx >= 0) appData.designers[idx] = entry;
+            else appData.designers.push(entry);
+            if (typeof saveLocalData === 'function') saveLocalData();
+            closeDesignerModal();
+            if (state.view === 'designerDetail') navigate('designerDetail', { selectedDesignerName: entry.name });
+            else render();
+        }
+        function deleteDesignerProfile(name) {
+            if (!Array.isArray(appData.designers)) return;
+            appData.designers = appData.designers.filter(x => x.name !== name);
+            if (typeof saveLocalData === 'function') saveLocalData();
+            navigate('authors');
+        }
+    </script>
+
 </body>
 </html>
