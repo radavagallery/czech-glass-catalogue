@@ -1384,6 +1384,7 @@
             if (opts.filterValue !== undefined) state.filterValue = opts.filterValue;
             if (opts.selectedRefCatalogId !== undefined) state.selectedRefCatalogId = opts.selectedRefCatalogId;
             if (opts.selectedRefPageId !== undefined) state.selectedRefPageId = opts.selectedRefPageId;
+            if (opts.selectedDesignerName !== undefined) state.selectedDesignerName = opts.selectedDesignerName;
             if (opts.selectedItemId !== undefined) {
                 state.selectedItemId = opts.selectedItemId;
                 state.selectedVariantIndex = -1;
@@ -1604,6 +1605,7 @@
                             <div class="flex flex-wrap items-center gap-4 pt-2">
                                 <button onclick="navigate('list', { filterType: 'all', filterValue: '' })" class="bg-gold hover:bg-gold-hover text-forest font-bold text-base sm:text-lg px-8 py-4 rounded-full transition shadow-xl ring-2 ring-gold/40 hover:scale-[1.02]">${t('browseCatalog')}</button>
                                 <button onclick="navigate('references')" class="bg-cream hover:bg-cream-hover text-forest font-bold text-base sm:text-lg px-8 py-4 rounded-full transition shadow-xl ring-2 ring-cream/30 hover:scale-[1.02]">${t('periodCatalogues')}</button>
+                                <button onclick="navigate('authors')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/50 hover:border-gold font-bold text-base sm:text-lg px-8 py-4 rounded-full transition shadow-xl hover:scale-[1.02]">${t('designersBtn')}</button>
                             </div>
                             <div class="flex flex-wrap items-center gap-2.5 pt-1 text-xs sm:text-sm text-cream/75">
                                 <span class="bg-forest-light/90 border border-forest-hover rounded-full px-3.5 py-1.5"><strong class="text-gold">${modelCount}</strong> ${t('recordsLabel')}</span>
@@ -1631,7 +1633,7 @@
             const cards = list.map(author => {
                 const profile = (appData.designers || []).find(d => d.name === author);
                 const count = (appData.items || []).filter(i => i.author === author).length;
-                return `<div onclick="navigate('designerDetail', { selectedDesignerName: '${escapeHtml(author).replace(/'/g, "\'")}' })" class="cursor-pointer bg-forest-light hover:bg-forest-hover text-cream p-5 rounded-2xl border border-forest-hover hover:border-gold/50 transition flex flex-col justify-between gap-2">
+                return `<div onclick="navigate('designerDetail', { selectedDesignerName: '${escapeHtml(author).replace(/'/g, '&#39;')}' })" class="cursor-pointer bg-forest-light hover:bg-forest-hover text-cream p-5 rounded-2xl border border-forest-hover hover:border-gold/50 transition flex flex-col justify-between gap-2">
                     <div>
                         <h3 class="font-display text-xl text-gold">${escapeHtml(author)}</h3>
                         ${profile && profile.years ? `<p class="text-xs text-cream/65">${escapeHtml(profile.years)}</p>` : ''}
@@ -1666,8 +1668,8 @@
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                     <button onclick="navigate('authors')" class="inline-flex items-center gap-2 bg-forest-light hover:bg-forest-hover text-gold border border-gold/50 font-semibold text-sm px-5 py-2.5 rounded-full transition">&larr; ${t('backDesigners')}</button>
                     ${isAdmin ? `<div class="flex gap-2">
-                        <button onclick="openDesignerModal('${escapeHtml(name).replace(/'/g, "\'")}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/50 text-xs px-4 py-2 rounded-full transition">${t('editDesigner')}</button>
-                        ${d ? `<button onclick="deleteDesignerProfile('${escapeHtml(name).replace(/'/g, "\'")}')" class="bg-red-900/60 hover:bg-red-800 text-cream border border-red-500/40 text-xs px-4 py-2 rounded-full transition">${t('deleteDesigner')}</button>` : ''}
+                        <button onclick="openDesignerModal('${escapeHtml(name).replace(/'/g, '&#39;')}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/50 text-xs px-4 py-2 rounded-full transition">${t('editDesigner')}</button>
+                        ${d ? `<button onclick="deleteDesignerProfile('${escapeHtml(name).replace(/'/g, '&#39;')}')" class="bg-red-900/60 hover:bg-red-800 text-cream border border-red-500/40 text-xs px-4 py-2 rounded-full transition">${t('deleteDesigner')}</button>` : ''}
                     </div>` : ''}
                 </div>
                 <div class="bg-forest-light/70 border border-forest-hover rounded-3xl p-6 mb-8 space-y-2">
