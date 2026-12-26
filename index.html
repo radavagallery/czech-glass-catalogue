@@ -334,15 +334,15 @@
                 <div class="space-y-3 border-t border-forest-light pt-3">
                     <div>
                         <label class="block text-gold font-medium mb-1">Hlavná fotka (denné svetlo)</label>
-                        <input type="text" id="newImageUrl" placeholder="fotky/vizner-7629-denne.webp" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                        <input type="text" id="newImageUrl" placeholder="vazy/vizner-7629-denne.webp alebo fotky/..." class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                     </div>
                     <div>
                         <label class="block text-gold font-medium mb-1">UV fotka (voliteľné)</label>
-                        <input type="text" id="newUvImageUrl" placeholder="fotky/vizner-7629-uv.webp" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                        <input type="text" id="newUvImageUrl" placeholder="uv/vizner-7629-uv.webp alebo https://..." class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                     </div>
                     <div>
                         <label class="block text-gold font-medium mb-1">Fotka dna / detailu (voliteľné)</label>
-                        <input type="text" id="newBottomImageUrl" placeholder="fotky/vizner-7629-dno.webp" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                        <input type="text" id="newBottomImageUrl" placeholder="dna/vizner-7629-dno.webp alebo https://..." class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                     </div>
                 </div>
 
@@ -391,7 +391,7 @@
                 </div>
                 <div>
                     <label class="block text-gold font-medium mb-1">Fotka obalu katalógu *</label>
-                    <input type="text" id="refCatCover" required placeholder="fotky/katalog-obal.jpg" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    <input type="text" id="refCatCover" required placeholder="katalogy/skrdlovice-1976-obal.webp" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                 </div>
                 <div>
                     <label class="block text-gold font-medium mb-1">Poznámka / zdroj</label>
@@ -427,7 +427,7 @@
                 </div>
                 <div>
                     <label class="block text-gold font-medium mb-1">Fotka / sken strany *</label>
-                    <input type="text" id="refPageImage" required placeholder="fotky/katalog-str14.jpg" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
+                    <input type="text" id="refPageImage" required placeholder="katalogy/skrdlovice-1976-str14.webp" class="w-full bg-forest-light text-cream rounded-xl px-3.5 py-2.5 border border-forest-hover focus:outline-none focus:border-gold">
                 </div>
                 <div>
                     <label class="block text-gold font-medium mb-1">Poznámka k strane</label>
@@ -526,8 +526,23 @@
     <script>
         const STORAGE_KEY = 'glassAtlasData_v1';
         const LANG_STORAGE_KEY = 'czechGlassCatalogueLang';
+        const R2_PUBLIC_BASE = 'https://pub-3ed96407615d4f848f9fb236d5cbfc6c.r2.dev';
         const urlParams = new URLSearchParams(window.location.search);
         const isAdmin = urlParams.get('admin') === '1';
+
+        function resolveAssetUrl(src) {
+            if (!src) return '';
+            const clean = String(src).trim();
+            if (!clean) return '';
+            if (/^(https?:\/\/|data:|blob:)/i.test(clean)) return clean;
+            if (/^r2:/i.test(clean)) {
+                return `${R2_PUBLIC_BASE}/${clean.replace(/^r2:\/*/i, '')}`;
+            }
+            if (/^\.?\/?fotky\//i.test(clean)) {
+                return clean.replace(/^\.\//, '');
+            }
+            return `${R2_PUBLIC_BASE}/${clean.replace(/^\/+/, '')}`;
+        }
 
         const i18n = {
             sk: {
@@ -870,7 +885,7 @@
 
         function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.sk[key] || key; }
         function tr(field) { if (!field) return ''; if (typeof field === 'string') return field; return field[currentLang] || field.sk || field.en || field.cs || ''; }
-        function normalizeText(str) { return (str || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+        function normalizeText(str) { return (str || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
         function escapeHtml(str) { return (str || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
         function getAuthorSurname(author) { const p = (author || '').trim().split(/\s+/); return normalizeText(p.length ? p[p.length - 1] : ''); }
         function getYearNumber(yearStr) { const m = (yearStr || '').toString().match(/\d{4}/); return m ? parseInt(m[0], 10) : null; }
@@ -949,19 +964,19 @@
 
             if (currentLang === 'en') {
                 text = text
-                    .replace(/výška/gi, 'Height')
-                    .replace(/váha/gi, 'Weight')
-                    .replace(/hmotnosť/gi, 'Weight')
-                    .replace(/hmotnost/gi, 'Weight')
-                    .replace(/priemer/gi, 'Diameter')
-                    .replace(/průměr/gi, 'Diameter')
-                    .replace(/šírka/gi, 'Width')
-                    .replace(/šířka/gi, 'Width')
-                    .replace(/dĺžka/gi, 'Length')
-                    .replace(/délka/gi, 'Length')
-                    .replace(/cca/gi, 'approx.');
+                    .replace(/výška/gi, 'Height')
+                    .replace(/váha/gi, 'Weight')
+                    .replace(/hmotnosť/gi, 'Weight')
+                    .replace(/hmotnost/gi, 'Weight')
+                    .replace(/priemer/gi, 'Diameter')
+                    .replace(/průměr/gi, 'Diameter')
+                    .replace(/šírka/gi, 'Width')
+                    .replace(/šířka/gi, 'Width')
+                    .replace(/dĺžka/gi, 'Length')
+                    .replace(/délka/gi, 'Length')
+                    .replace(/cca/gi, 'approx.');
 
-                text = text.replace(/(\d+(?:[.,]\d+)?)\s*cm/gi, (match, numStr) => {
+                text = text.replace(/(\d+(?:[.,]\d+)?)\s*cm/gi, (match, numStr) => {
                     const cm = parseFloat(numStr.replace(',', '.'));
                     if (isNaN(cm)) return match;
                     const inches = (cm / 2.54).toFixed(1);
@@ -969,13 +984,13 @@
                     return `${cmClean} cm (${inches} in)`;
                 });
 
-                text = text.replace(/(\d+),(\d+)\s*(kg|g)/gi, '$1.$2 $3');
+                text = text.replace(/(\d+),(\d+)\s*(kg|g)/gi, '$1.$2 $3');
             } else if (currentLang === 'cs') {
                 text = text
-                    .replace(/hmotnosť/gi, 'Hmotnost')
-                    .replace(/priemer/gi, 'Průměr')
-                    .replace(/šírka/gi, 'Šířka')
-                    .replace(/dĺžka/gi, 'Délka');
+                    .replace(/hmotnosť/gi, 'Hmotnost')
+                    .replace(/priemer/gi, 'Průměr')
+                    .replace(/šírka/gi, 'Šířka')
+                    .replace(/dĺžka/gi, 'Délka');
             }
 
             return text;
@@ -1058,19 +1073,19 @@
             return false;
         }
         function getItemImage(item) {
-            if (item && typeof item.image === 'string' && item.image.trim()) return item.image.trim();
-            if (hasVariants(item) && item.variants[0].image) return item.variants[0].image.trim();
+            if (item && typeof item.image === 'string' && item.image.trim()) return resolveAssetUrl(item.image);
+            if (hasVariants(item) && item.variants[0].image) return resolveAssetUrl(item.variants[0].image);
             return FALLBACK_VASE_SVG;
         }
         function getItemUvImage(item) {
-            if (item && typeof item.uvImage === 'string' && item.uvImage.trim()) return item.uvImage.trim();
+            if (item && typeof item.uvImage === 'string' && item.uvImage.trim()) return resolveAssetUrl(item.uvImage);
             if (hasVariants(item)) {
                 const uvVar = item.variants.find(v => v.uvImage && v.uvImage.trim());
-                if (uvVar) return uvVar.uvImage.trim();
+                if (uvVar) return resolveAssetUrl(uvVar.uvImage);
             }
             return '';
         }
-        function getItemBottomImage(item) { return (item && typeof item.bottomImage === 'string' && item.bottomImage.trim()) ? item.bottomImage.trim() : ''; }
+        function getItemBottomImage(item) { return (item && typeof item.bottomImage === 'string' && item.bottomImage.trim()) ? resolveAssetUrl(item.bottomImage) : ''; }
         function getCardActiveImage(item) { return (itemHasAnyUv(item) && state.uvModeByItem[item.id]) ? (getItemUvImage(item) || FALLBACK_UV_SVG) : getItemImage(item); }
         function toggleCardUv(id) { state.uvModeByItem[id] = !state.uvModeByItem[id]; render(); }
         function setDetailPhotoMode(mode) { state.detailPhotoMode = mode; if (state.selectedItemId) state.uvModeByItem[state.selectedItemId] = (mode === 'uv'); render(); }
@@ -1466,7 +1481,7 @@
         function renderReferences() {
             const catalogs = appData.referenceCatalogues || [];
             const cards = catalogs.map(cat => {
-                const coverSrc = (cat.coverImage || '').trim() || FALLBACK_REF_SVG;
+                const coverSrc = resolveAssetUrl(cat.coverImage) || FALLBACK_REF_SVG;
                 const pageCount = Array.isArray(cat.pages) ? cat.pages.length : 0;
                 const adminActions = isAdmin ? `<div onclick="event.stopPropagation();" class="flex items-center gap-2 pt-2 border-t border-forest/70 text-[11px]"><button onclick="openRefCatalogModal('${escapeHtml(cat.id)}')" class="text-gold hover:underline">${t('editRefCatalog')}</button><button onclick="confirmDeleteRefCatalog('${escapeHtml(cat.id)}')" class="text-red-300 hover:underline ml-auto">${t('deleteRefCatalog')}</button></div>` : '';
                 return `<div onclick="navigate('refCatalog', { selectedRefCatalogId: '${escapeHtml(cat.id)}' })" class="cursor-pointer bg-forest-light border border-forest-hover hover:border-gold/60 rounded-3xl overflow-hidden shadow-xl flex flex-col transition hover:-translate-y-1"><div class="aspect-[4/4.5] bg-forest overflow-hidden flex items-center justify-center relative border-b border-forest-hover"><img src="${escapeHtml(coverSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_REF_SVG}';" alt="${escapeHtml(cat.title)}" loading="lazy" class="w-full h-full object-contain p-3"><span class="absolute top-3 right-3 bg-gold text-forest text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">${pageCount} ${t('pagesCount')}</span></div><div class="p-4 flex-1 flex flex-col justify-between gap-2"><div><p class="text-[11px] text-cream/60">${escapeHtml(cat.glassworks || '')}${cat.year ? ' • ' + escapeHtml(cat.year) : ''}</p><h3 class="font-display text-xl text-gold tracking-wide leading-tight mt-0.5">${escapeHtml(cat.title)}</h3>${cat.note ? `<p class="text-xs text-cream/75 mt-1.5">${escapeHtml(cat.note)}</p>` : ''}</div>${adminActions}</div></div>`;
@@ -1477,10 +1492,10 @@
         function renderRefCatalog() {
             const cat = (appData.referenceCatalogues || []).find(c => c.id === state.selectedRefCatalogId) || (appData.referenceCatalogues || [])[0];
             if (!cat) return renderReferences();
-            const coverSrc = (cat.coverImage || '').trim() || FALLBACK_REF_SVG;
+            const coverSrc = resolveAssetUrl(cat.coverImage) || FALLBACK_REF_SVG;
             const pages = Array.isArray(cat.pages) ? cat.pages : [];
             const pageCards = pages.map(page => {
-                const imgSrc = (page.image || '').trim() || FALLBACK_REF_SVG;
+                const imgSrc = resolveAssetUrl(page.image) || FALLBACK_REF_SVG;
                 const linkedCount = Array.isArray(page.itemIds) ? page.itemIds.length : 0;
                 const adminActions = isAdmin ? `<div onclick="event.stopPropagation();" class="flex items-center gap-2 pt-2 border-t border-forest/70 text-[11px]"><button onclick="openRefPageModal('${escapeHtml(cat.id)}', '${escapeHtml(page.id)}')" class="text-gold hover:underline">${t('editRefPage')}</button><button onclick="confirmDeleteRefPage('${escapeHtml(cat.id)}', '${escapeHtml(page.id)}')" class="text-red-300 hover:underline ml-auto">${t('deleteRefPage')}</button></div>` : '';
                 return `<div onclick="navigate('refPage', { selectedRefCatalogId: '${escapeHtml(cat.id)}', selectedRefPageId: '${escapeHtml(page.id)}' })" class="cursor-pointer bg-forest-light border border-forest-hover hover:border-gold/60 rounded-2xl overflow-hidden shadow-lg flex flex-col transition hover:-translate-y-0.5"><div class="aspect-[4/4.2] bg-forest overflow-hidden flex items-center justify-center relative border-b border-forest-hover"><img src="${escapeHtml(imgSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_REF_SVG}';" alt="${escapeHtml(page.title)}" loading="lazy" class="w-full h-full object-contain p-2"><span class="absolute top-2.5 right-2.5 bg-forest/90 text-gold border border-gold/40 text-[10px] font-bold px-2.5 py-0.5 rounded-full">${linkedCount}</span></div><div class="p-3.5 flex-1 flex flex-col justify-between gap-2"><div>${page.pageNumber ? `<p class="text-[11px] font-semibold text-gold">${escapeHtml(page.pageNumber)}</p>` : ''}<h4 class="font-display text-lg text-cream tracking-wide leading-tight">${escapeHtml(page.title || page.pageNumber || 'Strana')}</h4></div>${adminActions}</div></div>`;
@@ -1493,7 +1508,7 @@
             if (!cat) return renderReferences();
             const page = (cat.pages || []).find(p => p.id === state.selectedRefPageId) || (cat.pages || [])[0];
             if (!page) return renderRefCatalog();
-            const pageImgSrc = (page.image || '').trim() || FALLBACK_REF_SVG;
+            const pageImgSrc = resolveAssetUrl(page.image) || FALLBACK_REF_SVG;
             const linkedItems = (page.itemIds || []).map(id => (appData.items || []).find(i => i.id === id)).filter(Boolean);
             const vaseCards = linkedItems.map(item => `<div onclick="navigate('detail', { selectedItemId: '${escapeHtml(item.id)}' })" class="cursor-pointer bg-forest-light border border-forest-hover hover:border-gold/60 rounded-2xl overflow-hidden shadow-lg flex flex-col transition"><div class="aspect-square bg-forest overflow-hidden flex items-center justify-center"><img src="${escapeHtml(getCardActiveImage(item))}" onerror="this.onerror=null;this.src='${FALLBACK_VASE_SVG}';" alt="${escapeHtml(item.author)}" class="w-full h-full object-contain"></div><div class="p-3.5"><p class="text-[10px] text-cream/60 truncate">${escapeHtml(item.glassworks)}</p><h4 class="font-display text-lg text-gold truncate">${escapeHtml(item.author)}</h4><p class="text-xs text-cream/85 truncate">${t('pattern')}: ${escapeHtml(item.pattern)}</p></div></div>`).join('');
             return `<section class="fade-in py-6 pb-20"><div class="flex flex-wrap items-center justify-between gap-4 mb-6"><button onclick="navigate('refCatalog', { selectedRefCatalogId: '${escapeHtml(cat.id)}' })" class="text-gold hover:text-gold-hover font-medium text-sm">&lt; ${escapeHtml(cat.title)}</button>${isAdmin ? `<button onclick="openRefPageModal('${escapeHtml(cat.id)}', '${escapeHtml(page.id)}')" class="bg-forest-light hover:bg-forest-hover text-gold border border-gold/40 text-xs font-semibold px-4 py-2 rounded-full transition">${t('editRefPage')}</button>` : ''}</div><div class="bg-forest-light/60 border border-forest-hover rounded-3xl p-4 sm:p-6 mb-10"><div class="mb-4"><p class="text-xs uppercase tracking-widest text-gold font-semibold">${escapeHtml(cat.title)}${page.pageNumber ? ' • ' + escapeHtml(page.pageNumber) : ''}</p><h2 class="font-display text-2xl sm:text-4xl text-cream tracking-wide">${escapeHtml(page.title || page.pageNumber || 'Strana')}</h2></div><div onclick="openLightbox('${escapeHtml(pageImgSrc)}', '${escapeHtml(cat.title)}')" class="cursor-zoom-in bg-forest rounded-2xl p-3 sm:p-5 border border-forest-hover flex items-center justify-center"><img src="${escapeHtml(pageImgSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_REF_SVG}';" alt="${escapeHtml(page.title)}" class="max-h-[68vh] w-auto object-contain rounded-xl"></div></div><h3 class="font-display text-2xl sm:text-3xl text-gold tracking-wide mb-5">${t('linkedVases')} (${linkedItems.length})</h3><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">${vaseCards || `<p class="text-cream/70 col-span-full">${t('noLinkedVases')}</p>`}</div></section>`;
@@ -1633,9 +1648,9 @@
             const displayDimensions = isDuplicateHeight ? '' : rawDim;
             const displayHeight = (activeVar && typeof activeVar.height_cm === 'number') ? `${activeVar.height_cm} cm` : (typeof item.height_cm === 'number' ? `${item.height_cm} cm` : '');
 
-            const daySrc = (activeVar && activeVar.image) ? activeVar.image.trim() : getItemImage(item);
-            const uvSrc = (activeVar && activeVar.uvImage) ? activeVar.uvImage.trim() : getItemUvImage(item);
-            const bottomSrc = (activeVar && activeVar.bottomImage) ? activeVar.bottomImage.trim() : getItemBottomImage(item);
+            const daySrc = (activeVar && activeVar.image) ? resolveAssetUrl(activeVar.image) : getItemImage(item);
+            const uvSrc = (activeVar && activeVar.uvImage) ? resolveAssetUrl(activeVar.uvImage) : getItemUvImage(item);
+            const bottomSrc = (activeVar && activeVar.bottomImage) ? resolveAssetUrl(activeVar.bottomImage) : getItemBottomImage(item);
 
             const activeSrc = (state.detailPhotoMode === 'uv' && displayUvReactive)
                 ? (uvSrc || FALLBACK_UV_SVG)
@@ -1680,7 +1695,7 @@
 
                 const thumbs = filteredVars.map(({ v, idx }) => {
                     const isSelected = idx === state.selectedVariantIndex;
-                    const thumbSrc = (v.image || '').trim() || FALLBACK_VASE_SVG;
+                    const thumbSrc = resolveAssetUrl(v.image) || FALLBACK_VASE_SVG;
                     const label = translateColorName(v.color || `#${idx + 1}`);
                     return `
                         <button type="button" onclick="selectVariant(${idx})" class="group text-left rounded-2xl overflow-hidden bg-forest border-2 transition ${isSelected ? 'border-gold ring-2 ring-gold/40' : 'border-forest-hover hover:border-gold/50'}">
@@ -1845,7 +1860,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                     <input type="text" class="var-color sm:col-span-4 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-2 border border-forest-hover focus:outline-none focus:border-gold" placeholder="Farba (napr. ružová zelená)" value="${escapeHtml(data.color || '')}">
                     <input type="number" step="0.5" class="var-height sm:col-span-2 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-2 border border-forest-hover focus:outline-none focus:border-gold" placeholder="Výška cm" value="${data.height_cm ?? ''}">
-                    <input type="text" class="var-image sm:col-span-4 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-2 border border-forest-hover focus:outline-none focus:border-gold" placeholder="fotky/vaza-zelena.webp" value="${escapeHtml(data.image || '')}">
+                    <input type="text" class="var-image sm:col-span-4 bg-forest-light text-cream text-xs rounded-lg px-2.5 py-2 border border-forest-hover focus:outline-none focus:border-gold" placeholder="vazy/vaza-zelena.webp alebo fotky/..." value="${escapeHtml(data.image || '')}">
                     <div class="sm:col-span-2 flex items-center justify-end gap-1.5">
                         <button type="button" onclick="duplicateVariantRow(this)" class="text-[11px] text-gold hover:text-gold-hover bg-forest-light border border-gold/40 px-2 py-1 rounded-lg" title="Duplikovať">Kópia</button>
                         <button type="button" onclick="this.closest('.variant-row').remove()" class="text-xs text-red-300 hover:text-red-200 px-1.5 py-1" title="Odstrániť">×</button>
