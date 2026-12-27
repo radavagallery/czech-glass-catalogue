@@ -1,0 +1,33 @@
+name: Automatické generovanie webu a sitemapy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'data.json'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stiahnutie repozitára
+        uses: actions/checkout@v4
+
+      - name: Nastavenie Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Spustenie generate.js
+        run: node generate.js
+
+      - name: Uloženie vygenerovaných súborov do GitHubu
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml robots.txt sklo/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update sklo/, sitemap.xml a robots.txt" && git push)
