@@ -15,6 +15,7 @@
     <meta property="og:description" content="Porovnávací archív tvarov, rozmerov, vzorov a sklární československého autorského skla. Filtrovanie podľa dekády, výšky a UV reakcie.">
     <meta property="og:site_name" content="Glass Atlas">
     <meta property="og:locale" content="sk_SK">
+    <link rel="canonical" href="https://glassatlas.eu/">
     <!-- voliteľne doplň absolútnu URL obrázka pre náhľad, napr.: <meta property="og:image" content="https://tvojadomena.sk/fotky/vizner-7629-denne.jpg"> -->
 
     <!-- Twitter / X card -->
@@ -1476,6 +1477,37 @@
             return items;
         }
 
+        function setMetaTags(title, desc, imageUrl, url) {
+            document.title = title;
+            const setMeta = (selector, attr, val) => {
+                if (!val) return;
+                let el = document.querySelector(selector);
+                if (el) el.setAttribute(attr, val);
+            };
+            setMeta('meta[name="description"]', 'content', desc);
+            setMeta('meta[property="og:title"]', 'content', title);
+            setMeta('meta[property="og:description"]', 'content', desc);
+            setMeta('meta[property="og:image"]', 'content', imageUrl);
+            setMeta('meta[name="twitter:title"]', 'content', title);
+            setMeta('meta[name="twitter:description"]', 'content', desc);
+            setMeta('link[rel="canonical"]', 'href', url);
+        }
+        function updateSeoForCurrentView() {
+            const DEFAULT_TITLE = 'Glass Atlas – Československé hutné sklo';
+            const DEFAULT_DESC = 'Informačný a porovnávací archív československého autorského a hutného skla. Vyfiltruj podľa sklárne, dekády, výšky či UV reakcie.';
+            if (state.view === 'detail' && state.selectedItemId) {
+                const it = (appData.items || []).find(i => i.id === state.selectedItemId);
+                if (it) {
+                    const slug = toSlug(it.id);
+                    const tStr = [it.author, it.pattern ? 'vzor ' + it.pattern : '', it.glassworks].filter(Boolean).join(' – ') + ' | Glass Atlas';
+                    const dStr = (tr(it.note) || `${it.author} – ${it.glassworks || ''} ${it.pattern || ''}`).slice(0, 155);
+                    setMetaTags(tStr, dStr, getItemImage(it), 'https://glassatlas.eu/sklo/' + slug + '/');
+                    return;
+                }
+            }
+            setMetaTags(DEFAULT_TITLE, DEFAULT_DESC, '', 'https://glassatlas.eu/');
+        }
+
         function render() {
             const app = document.getElementById('appContent'); if (!app) return;
             if (state.view !== 'hero') stopHeroCarousel();
@@ -1484,6 +1516,7 @@
             if (state.view === 'hero') startHeroCarousel();
             updateFooterStats();
             updateCompareBar();
+            updateSeoForCurrentView();
         }
 
         function getHeroFeaturedItems() {
@@ -2080,7 +2113,8 @@
         function openLightbox(src, caption) { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxCaption').textContent = caption || ''; document.getElementById('lightboxModal').classList.remove('hidden'); }
         function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeReportModal(); closeRefCatalogModal(); closeRefPageModal(); } });
-        function copyItemLink(id) { const url = window.location.origin + window.location.pathname + window.location.search + '#' + encodeURIComponent(id); navigator.clipboard?.writeText(url).then(() => showToast(t('linkCopied'))).catch(() => showToast(url)); }
+        function toSlug(text) { return (text || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+        function copyItemLink(id) { const slug = toSlug(id); const url = 'https://glassatlas.eu/sklo/' + slug + '/'; navigator.clipboard?.writeText(url).then(() => showToast(t('linkCopied'))).catch(() => showToast(url)); }
         let currentReportItem = null;
         function openReportModal(id) { currentReportItem = (appData.items || []).find(i => i.id === id) || null; if (!currentReportItem) return; document.getElementById('reportItemLabel').textContent = `${currentReportItem.author} – ${currentReportItem.pattern}`; document.getElementById('reportMessage').value = ''; document.getElementById('reportModal').classList.remove('hidden'); }
         function closeReportModal() { document.getElementById('reportModal').classList.add('hidden'); }
