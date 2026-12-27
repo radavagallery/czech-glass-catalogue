@@ -1331,12 +1331,137 @@
             return safe;
         }
 
+        // Nastavenia pre tvoju Supabase databázu
+        const SUPABASE_URL = "https://trtlhglkdukllkqumlqp.supabase.co/rest/v1";
+        const SUPABASE_KEY = "sb_publishable_JF3Jge3Y6u1EDvAkwIHg3Q_wkkgEFN6";
+
+        const supabaseHeaders = {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json"
+        };
+
+        // Funkcia, ktorá stiahne dáta zo Supabase a poskladá ich pre tvoj web
+        async function loadDataFromSupabase() {
+            try {
+                const [itemsRes, variantsRes, designersRes, glassworksRes, cataloguesRes, pagesRes, pageItemsRes] = await Promise.all([
+                    fetch(`${SUPABASE_URL}/items?select=*`, { headers: supabaseHeaders }),
+                    fetch(`${SUPABASE_URL}/item_variants?select=*`, { headers: supabaseHeaders }),
+                    fetch(`${SUPABASE_URL}/designers?select=*`, { headers: supabaseHeaders }),
+                    fetch(`${SUPABASE_URL}/glassworks?select=*`, { headers: supabaseHeaders }),
+                    fetch(`${SUPABASE_URL}/catalogues?select=*`, { headers: supabaseHeaders }),
+                    fetch(`${SUPABASE_URL}/catalogue_pages?select=*`, { headers: supabaseHeaders }),
+                    fetch(`${SUPABASE_URL}/catalogue_page_items?select=*`, { headers: supabaseHeaders })
+                ]);
+
+                const [itemsRaw, variantsRaw, designersRaw, glassworksRaw, cataloguesRaw, pagesRaw, pageItemsRaw] = await Promise.all([
+                    itemsRes.json(),
+                    variantsRes.json(),
+                    designersRes.json(),
+                    glassworksRes.json(),
+                    cataloguesRes.json(),
+                    pagesRes.json(),
+                    pageItemsRes.json()
+                ]);
+
+                // Pomocné mapy na prepojenie mien dizajnérov a sklární
+                const designerById = Object.fromEntries(designersRaw.map(d => [d.id, d.name]));
+                const glassworkById = Object.fromEntries(glassworksRaw.map(g => [g.id, g.name]));
+
+                // Poskladanie váz presne do formátu, aký pozná tvoj web
+                const items = itemsRaw.map(item => {
+                    const itemVariants = variantsRaw.filter(v => v.item_id === item.id);
+                    const mainVar = itemVariants[0] || {};
+                    const extraVars = itemVariants.slice(1).map(v => ({
+                        id: v.id,
+                        color: v.color || "",
+                        height_cm: v.height_cm,
+                        image: v.image_url || "",
+                        uvReactive: v.uv_reactive || false,
+                        uvImage: v.uv_image_url || "",
+                        uvNote: v.uv_note || "",
+                        bottomImage: v.bottom_image_url || "",
+                        dimensions: v.dimensions || ""
+                    }));
+
+                    return {
+                        id: item.id,
+                        model_code: item.model_code || "",
+                        pattern: item.model_code || "",
+                        author: designerById[item.designer_id] || "",
+                        glassworks: glassworkById[item.glasswork_id] || "",
+                        shape: item.category || "",
+                        year: item.year_period || "",
+                        note: item.note || { sk: "", en: "", cs: "" },
+                        height_cm: mainVar.height_cm || null,
+                        size_label: mainVar.height_cm ? `${mainVar.height_cm} cm` : "",
+                        color: mainVar.color || "",
+                        dimensions: mainVar.dimensions || "",
+                        image: mainVar.image_url || "",
+                        uvReactive: mainVar.uv_reactive || false,
+                        uvImage: mainVar.uv_image_url || "",
+                        uvNote: mainVar.uv_note || "",
+                        bottomImage: mainVar.bottom_image_url || "",
+                        variants: extraVars
+                    };
+                });
+
+                // Poskladanie katalógov
+                const referenceCatalogues = cataloguesRaw.map(cat => ({
+                    id: cat.id,
+                    title: cat.title,
+                    year: cat.year,
+                    coverImage: cat.cover_image_url || "",
+                    pages: pagesRaw
+                        .filter(p => p.catalogue_id === cat.id)
+                        .map(p => ({
+                            id: `page-${p.id}`,
+                            pageNumber: String(p.page_number),
+                            title: p.title || "",
+                            image: p.image_url || "",
+                            note: p.note || "",
+                            itemIds: pageItemsRaw.filter(pi => pi.page_id === p.id).map(pi => pi.item_id)
+                        }))
+                }));
+
+                return {
+                    items,
+                    designers: designersRaw.map(d => ({
+                        name: d.name,
+                        photo: d.photo_url || "",
+                        years: d.years || "",
+                        glassworks: d.glassworks || "",
+                        bio_sk: d.bio?.sk || "",
+                        bio_en: d.bio?.en || "",
+                        bio_cs: d.bio?.cs || ""
+                    })),
+                    glassworks: glassworksRaw.map(g => g.name),
+                    referenceCatalogues
+                };
+            } catch (err) {
+                console.error("Chyba pri načítaní zo Supabase:", err);
+                return null;
+            }
+        }
+
         async function initApp() {
             applyAdminVisibility();
             let localParsed = null;
             try { const r = localStorage.getItem(STORAGE_KEY); if (r) localParsed = sanitizeData(JSON.parse(r)); } catch (e) {}
+            
+            // 1. Najprv sa pokúsime načítať dáta naživo zo Supabase
             let fetchedData = null;
-            try { const resp = await fetch('./data.json', { cache: 'no-store' }); if (resp.ok) fetchedData = sanitizeData(await resp.json()); } catch (err) {}
+            const supaData = await loadDataFromSupabase();
+            if (supaData) {
+                fetchedData = sanitizeData(supaData);
+            } else {
+                // 2. Záloha: ak by Supabase neodpovedalo, stiahne sa lokálny data.json
+                try { 
+                    const resp = await fetch('./data.json', { cache: 'no-store' }); 
+                    if (resp.ok) fetchedData = sanitizeData(await resp.json()); 
+                } catch (err) {}
+            }
+
             appData = (isAdmin && localParsed) ? localParsed : (fetchedData || localParsed || JSON.parse(JSON.stringify(defaultData)));
             applyStaticTranslations();
             const h = decodeURIComponent((window.location.hash || '').replace(/^#/, '').trim());
